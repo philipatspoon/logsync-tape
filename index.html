@@ -479,6 +479,24 @@ function looseLines(c){return String(c?.text||'').split('\n').filter(isLooseLine
 const lcFirst=t=>/^[A-ZÅÄÖ][a-zåäö]/.test(t)?t.charAt(0).toLocaleLowerCase('sv-SE')+t.slice(1):t;
 function sentenceCase(t){const letters=t.replace(/[^\p{L}]/gu,'');if(letters&&letters===letters.toUpperCase()){t=t.toLocaleLowerCase('sv-SE');t=t.charAt(0).toLocaleUpperCase('sv-SE')+t.slice(1);}return t;}
 function shortTitle(t,n=44){t=String(t||'').replace(/^[▶️🖼️\s]+/u,'').replace(/\([^)]*\)/g,'').replace(/[*"“”]/g,'').split(/:\s/)[0].replace(/\s+/g,' ').trim().replace(/[.,:;!-]+$/,'');t=sentenceCase(t);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t;}
+// Docs-manus har ofta talarnamnet på en egen rad ("MAKZ:" eller "LISA" utan kolon) och repliken på nästa rad.
+// Slå ihop dem till "MAKZ: repliken". Ett namn som följs av ett annat namn eller en rubrik är ett tomt svar.
+const NAME_LINE_RX=/^([A-ZÅÄÖÉ][A-ZÅÄÖÉ]+(?: [A-ZÅÄÖÉ]+){0,2}(?:\s*\([^)]*\))?)\s*:?\s*$/;
+function joinSpeakerLines(rows){
+  const out=[],clean=r=>cleanScript(r.text);
+  for(let i=0;i<rows.length;i++){
+    const t=clean(rows[i]),m=t.match(NAME_LINE_RX);
+    if(m){
+      let j=i+1;while(j<rows.length&&!clean(rows[j]))j++;
+      const nx=j<rows.length?clean(rows[j]):'';
+      const isBreak=!nx||NAME_LINE_RX.test(nx)||SPEAKER_RX.test(nx)||/^([1-8])[.)]\s|^▶|^🖼|^Extra påor|^Alternativ\b|^(?:\(\d+\s*[a-z]\)|\d+\s*[a-z]\.?)(?=\s|$)/iu.test(nx);
+      if(!isBreak){out.push({...rows[i],text:m[1]+': '+nx});i=j;continue;}
+      out.push({...rows[i],text:m[1]+':'});continue;
+    }
+    out.push(rows[i]);
+  }
+  return out;
+}
 // Ett kort = en tagningsenhet: det man spelar in i ett svep. Nytt kort vid segmentstart, efter ett inslag (ava),
 // vid delsegment (3B, 4 a., (5c)), vid ett alternativ och för varje extrapåa.
 function parseNumberedScript(lines){
@@ -493,7 +511,7 @@ function parseNumberedScript(lines){
   };
   const push=t=>{if(!cur||cur.kind!=='script'||altLabel!=null)start();cur.text+=(cur.text?'\n':'')+t;};
   const newSec=(segment,title,extra)=>{sec={id:uid(),segment,title,block:1,place:'',cards:[]};if(extra)sec.extra=true;ep.sections.push(sec);cur=null;sub='';afterInsert=null;altLabel=null;};
-  for(const raw of lines.flatMap(l=>String(l.text||'').split('\n').map(text=>({...l,text})))){
+  for(const raw of joinSpeakerLines(lines.flatMap(l=>String(l.text||'').split('\n').map(text=>({...l,text}))))){
     let t=cleanScript(raw.text);if(!t)continue;
     const head=t.match(/^([1-8])[.)]\s+(.+)/);
     if(head){newSec(+head[1],head[2].trim(),false);continue;}

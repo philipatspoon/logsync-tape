@@ -106,6 +106,8 @@ function fakeTranscriber() {
   const s3=parsed.sections[2].cards.filter(c=>c.kind==='script');
   eq(s3.map(c=>[c.subsegment,c.type]),[['','Eftersamtal'],['5C','Påa'],['3B','Ava']],'(5c) före inslag blir påa och 3B efter inslag blir ava');
   ok(cards.some(c=>c.subsegment==='4A'),'4 a. bevaras');
+  const own=await S(()=>parseScript(textToLines('2. Påa\n\nVEGA:\nFölj den blå tråden.\n\nNILO\nJag hör den.\n\nVEGA:\n\nNILO:\n\n8. Slut\n\nVEGA (springer in)\nNu!')).sections.map(s=>s.cards[0].text));
+  eq(own,['VEGA: Följ den blå tråden.\nNILO: Jag hör den.\nVEGA:\nNILO:','VEGA (springer in): Nu!'],'talarnamn på egen rad, med eller utan kolon, slås ihop med repliken');
   eq(cards.filter(c=>c.type==='Extrapåa').length,3,'tre extrapåor');
   const alt=cards.find(c=>c.alternativeOf),main=cards.find(c=>c.id===alt?.alternativeOf);
   ok(alt&&main&&/lägsta tonen/.test(main.text)&&/bastonen/.test(alt.text),'alternativet hör till huvudkortet');
