@@ -1,109 +1,77 @@
-# Logsync
+# Logsync Tape
 
-Frågeskärm för programledare, med logg mot kamerans tidskod. Operatören styr från sin dator, programledaren ser frågorna på en egen skärm, och det operatören antecknar under inspelningen får kamerans tidskod så att det kan användas som underlag för grovklipp.
+Operatörens manus och inspelningslogg för inspelningar "live on tape". Stega genom replikerna, logga tagningar mot kamerans tidskod och exportera klippunderlag till Claude/ChatGPT. Manuset klistras in via Importera och sparas lokalt i webbläsaren. Värdskärm och prompter finns inte i Tape.
 
-Appen är en enda fil, `index.html`. Öppna den publicerade versionen:
+## Starta lokalt
 
-**https://philipatspoon.github.io/logsync/**
+I den här katalogen:
 
-eller ladda ner `index.html` och öppna filen direkt i Chrome eller Edge. Båda sätten fungerar utan nät när appen väl har öppnats en gång (den publicerade versionen sparas av webbläsaren).
-
-All data ligger i din webbläsare: manus, logg, inställningar, branding och typsnitt. Inget av det finns i den här koden eller skickas någonstans.
-
-## Inspelningsdag
-
-1. Koppla in programledarens skärm som **utökad skärm** (inte speglad).
-2. Öppna appen. Klicka **Öppna värdskärm**, dra fönstret till den andra skärmen och klicka i det för helskärm.
-3. Styr med tangentbordet eller en presentationsklicker.
-
-| Tangent | Funktion |
-|---|---|
-| → / Space / PageDown | Nästa steg: fråga → följdfrågan blir stor → nästa fråga |
-| ← / PageUp | Bakåt |
-| ↑ / ↓ | Hoppa ett helt kort |
-| F | Visa eller dölj följdfrågan (i ett moment: visa alla alternativ) |
-| I | Visa eller dölj bakgrunden för programledaren |
-| B | Standby (svart skärm) |
-| 1–9 | Skicka snabbmeddelande till programledaren |
-| Esc | Rensa meddelandet |
-| − / + | Mindre eller större text på aktuellt kort (sparas per kort) |
-| R | REC start/stopp (loggen) |
-| Shift + 1–9 | Loggknapp: Bra svar, Bra tagning, Omtag … |
-| C | Skriv kommentar (tidskoden sätts när du börjar skriva) |
-| T | Starta eller pausa inspelningstimern |
-
-## Manus
-
-Under **Redigera** finns episoder, sektioner och kort. Allt sparas automatiskt.
-
-**Importera från Google Docs:** markera allt i manuset, kopiera och klistra in. Importen känner igen:
-
-- rubriker som börjar med `BLOCK`, `MOMENT`, `OUTRO` (sektioner)
-- `Core questions` / `Guest questions` (frågetyp)
-- punktlistor och numrerade listor (ett kort per rad)
-- `Follow-up:` (följdfråga) och `Background:` (din egen anteckning)
-- `↻` (återkommande fråga)
-- repliker i outrot på formen `Namn: replik`
-
-## Logg med kamerans tidskod
-
-1. Starta inspelningen på kameran och tryck **REC** (R) i appen.
-2. Synkfönstret öppnas. Appen läser tidskoden från kamerans skärm och synkar när sex avläsningar stämmer med varandra (2–5 sekunder). Tre sätt att läsa av:
-   - **Med mobil (QR):** skanna QR-koden en gång, ställ mobilen mot kamerans skärm och dra en ruta runt tidskoden. Sedan läser mobilen av själv vid varje REC.
-   - **Med kamera:** datorns webbkamera riktad mot kamerans skärm.
-   - **Manuellt** eller **klockslag**, om kameran går på Time of Day.
-3. Varje kort du stegar till loggas automatiskt. Lägg till taggar (Shift + 1–9) och kommentarer (C).
-4. **Exportera logg → Kopiera för Claude / ChatGPT** ger ett färdigt underlag: instruktion i steg, manus, tid på skärm för varje fråga, dina taggar och kommentarer, och samma logg som JSON. Har du transkriberat med Logsync-appen flätas transkriptet in på rätt tidskod. Annars bifogar du ett eget transkript.
-
-Varje klipp sparar sin egen synk, så det fungerar med både Free Run och Rec Run. Precisionen är inom en till två rutor. Mät kamerans fördröjning en gång under *Precision* i synkfönstret.
-
-Mobilen och datorn pratar via den publika tjänsten [ntfy.sh](https://ntfy.sh) i en slumpad kanal. Det enda som skickas är en synkkod på sju tecken. Tjänsten tillåter 250 meddelanden per dygn och nätverk, och en synk kostar fyra, så det räcker till ungefär 60 synkar per dag. Går det inte att nå tjänsten visar mobilen koden, och du skriver in den på datorn.
-
-Textigenkänningen (Tesseract) hämtas från nätet första gången och sparas sedan av webbläsaren. Gör en provsynk innan inspelningsdagen.
-
-## Branding
-
-Appen har ingen egen branding. Under ⚙︎ → *Branding* skriver du en webbadress och trycker **Hämta från webbplats**. Logsync hämtar sidans logotyp, färger och typsnitt, och du väljer vad som ska användas:
-
-- logotypen visas i värdskärmens hörn och i standby
-- en av färgerna kan användas för meddelanden till programledaren
-- typsnittet används för all text på värdskärmen (typsnitt har ofta licensvillkor – använd det bara om ni har rätt till det)
-
-Hämtningen görs av Logsync-appen (se nedan), eftersom en webbsida inte får läsa andra webbplatser. Utan appen kan du lägga in en logotypfil (SVG eller PNG) och typsnittsfiler (.woff2, .ttf eller .otf) för hand på samma ställe.
-
-## Logsync-appen (Mac)
-
-En liten menyradsapp som gör det webbläsaren inte kan:
-
-- **transkriberar kamerafiler** lokalt med kamerans tidskod, en ljudkanal per person, och läser in transkriptet i loggen (*Exportera logg → Transkript*)
-- **hämtar branding** från en webbplats
-
-Installera genom att köra det här i Terminal:
-
-```bash
-curl -fsSL https://philipatspoon.github.io/logsync/install.sh | bash
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Appen byggs på datorn och läggs i Program-mappen i din hemmapp. Det fungerar även på datorer där IT bara tillåter appar från App Store och kända utvecklare. Alternativt: ladda ner [Logsync-app.zip](https://philipatspoon.github.io/logsync/Logsync-app.zip) och följ `LÄS MIG.txt`. Appen startas från Logsync i webbläsaren och stängs av därifrån eller från menyraden. Inget körs i bakgrunden när den är avstängd.
+Öppna **http://127.0.0.1:8000/**. Använd samma adress och webbläsarprofil varje gång: manus och loggar sparas lokalt i webbläsaren. Appen kan även öppnas som `index.html`, men då används en annan lagringsplats. Pages-adressen `https://philipatspoon.github.io/logsync-tape/` är förberedd men ännu inte publicerad.
 
-Allt appen laddar ner – Whisper-modellen, Python och paketen, totalt cirka 3 GB – ligger i en enda mapp, `~/Library/Application Support/Logsync`. *Avinstallera Logsync* i LS-menyn tar bort appen och hela mappen.
+## Under inspelningen
 
-Appen lyssnar bara på den egna datorn och svarar bara de adresser som står i `ALLOWED_ORIGINS` överst i `helper/Logsync.app/Contents/Resources/logsync_helper.py`. Kör du Logsync från en annan adress lägger du till den där.
+- Välj **Inspelningsblock** (1 → 4 → 3 → 2) eller **Programordning** (1–8) överst i manuslistan.
+- **← / →**, mellanslag eller presentationsklicker stegar. Markörer med ▶️ är inslag som läggs in i efterhand och hoppas över vid stegning.
+- Ett alternativ ligger under sitt huvudkort. Klicka på alternativet i listan eller på knappen under repliken för att logga mot det. Nästa pil går vidare efter huvudkortet.
+- **R** startar/stoppar REC-loggen. Synka tidskoden mot kameran vid varje nytt kameraklipp, särskilt vid Rec Run. Synkfönstret stöder kamera/OCR, manuell tidskod och mobil. Mobilens kamera kräver en publicerad HTTPS-version av Tape; localhost på datorn kan inte användas som mobiladress. Pages är ännu inte publicerad, så använd datorns kamera eller manuell synk tills dess. Mobiladressen kan ändras under Med mobil (QR).
+- **Shift+1: Bra tagning** väljer aktuell tagning (★).
+- **Shift+2: Omtag** börjar nästa tagning för aktuellt kort.
+- **Shift+3: Alternativ tagning** markerar aktuell tagning som ett alternativ.
+- **Shift+4: Slask** skickar hela aktuell tagning till Slask i klippunderlaget, även om den också har ★.
+- **C** skriver en kommentar. Tidskod, kort och tagning låses när du börjar skriva.
+- **T** startar/pausar timern. Den är separat från kamerans tidskod.
 
-## Backup och flytt
+Följdfråga är en korttyp för oskriptade svar eller frågeplatshållare. Den är ingen loggtagg. Tagningsnummer är separata per kort/version och ökar endast med Omtag; REC-stopp eller kortbyte ökar dem inte automatiskt.
 
-**Redigera → Exportera backup** sparar manus, loggar, inställningar, branding och typsnitt i en fil. **Läs in backup** återställer dem, också i en annan webbläsare eller på en annan dator. Exportera en backup efter varje inspelningsdag.
+## Manus och block
 
-Datan hör till adressen appen öppnas från. Byter du mellan den lokala filen och den publicerade adressen flyttar du datan med en backup.
+Under **Redigera → Importera från Google Docs** klistrar du in formaterad text från Docs eller ren text/Markdown. `## 1. Titel` till `## 8. Titel` blir segment. `3B`, `4 a.` och `(5c)` bevaras som delsegment. Extra påor/avor ligger under segment 8.
 
-## Utveckling
+**Ersätt aktiv episod** bevarar loggen och matchar kort-id:n först på text, sedan på ordning inom segmentet. Vid stora omskrivningar behöver du granska kopplingarna. Loggrader för borttagna kort finns kvar i exportens Övriga anteckningar. Import stoppar eventuell REC.
 
-`index.html` är hela appen. `sw.js` gör att den publicerade versionen startar utan nät. `helper/` innehåller Logsync-appen; kör `python3 helper/build-zip.py` efter ändringar där så att `Logsync-app.zip` följer med.
+Varje segment har block och plats som kan ändras. Kort kan ha ett eget block: 3B och extrapåor har block 4. Kortets block kan sättas till **Följ segment** om det ska följa segmentets inställning. Inspelningsschemat styr standardvärdena, inklusive segment 6 i block 2. Block 2 spelas i ordningen 5, 6, 4.
 
-```bash
+## Export och backup
+
+**Exportera logg** ger Markdown och CSV med segment, block, kort och tagning. Markdown innehåller tabeller i programordning, loggade IN/OUT-gränser, ★, målbin, alternativ, följdfrågor, kommentarer, transkript och JSON. Klipparen behöver kontrollera de exakta klippunkterna mot transkriptet. Inslag visas på sin plats som ”läggs in i efterhand”.
+
+Premiere-strukturen är en bin per segment plus **Slask**. Exporten beskriver strukturen; den skapar inte själv ett Premiere-projekt.
+
+**Redigera → Exportera backup** sparar manus, logg, tagningar, val och transkript. **Läs in backup** återställer dessa utan att skriva över datorns tidskodssynk och mobilparning. Ta backup efter inspelningen.
+
+## Hjälpapp för transkribering (Mac)
+
+Den separata appen finns i `helper/Logsync Tape.app` och `Logsync-Tape-app.zip`. Den kräver Apple silicon, macOS 13+ och internet vid första starten. Öppna den lokala appen en gång för att registrera `logsync-tape://`, eller kör:
+
+```sh
+bash "helper/Logsync Tape.app/Contents/Resources/run.sh"
+```
+
+Detta startar den riktiga hjälpappen och kan hämta Python och paket. Det är inte gjort som en del av ombyggnaden. Installeraren pekar på den ännu opublicerade Pages-adressen; använd den lokala appen tills publiceringen är klar.
+
+Tape använder port **47812**, header `X-Logsync-Tape`, menynamnet **LST**, supportmappen `~/Library/Application Support/Logsync Tape` och loggen `~/Library/Logs/LogsyncTape.log`. Webbläsarnycklar har prefix `lst.`, ntfy-kanaler `lstape-` och cachen `logsync-tape-v1`.
+
+Whisper-modellen delas via `~/Library/Application Support/Logsync/models`. Forken flyttar ingen modell och dess avinstallation raderar bara Tapes egna filer. Originalets app, supportmapp och port 47811 är separata.
+
+Transkribering väljs i exportfönstret. Ange talarnamn för ljudkanalerna och välj kamerafiler. Transkriptet vävs in med loggen efter tidskod. Dagens flerpersonsupplägg kräver att rätt talare anges för de kanaler som transkriberas; webbgränssnittet har fortfarande två kanalnamnsfält.
+
+## Utveckling och tester
+
+```sh
+npm ci
+npx playwright install chromium
 node tests/run.js
+python3 helper/build-zip.py --check
 ```
 
-kör testerna (kräver Playwright med Chromium, och python3 för testerna av hjälptjänsten). De använder lokala kopior av relätjänsten och av en webbplats, och går inte ut på nätet. De öppnar appen som lokal fil och kontrollerar navigering, värdskärm, redigering, import, tidskodsmatte, logg, export och backup.
+Playwright är en lokal utvecklingsdependency. Testerna använder Chromium, en lokal ntfy-kopia, den riktiga HTTP-hjälptjänsten utan Whisper-jobb och en simulerad transkriberingstjänst. De gör inga externa API-anrop. Verklig kameraavläsning och Whisper på kameramaterial behöver kontrolleras med inspelningsutrustningen.
 
-Relätjänsten kan bytas mot en egen ntfy-server genom att sätta `localStorage.setItem('vh.relay', 'https://…')` i webbläsarens konsol på både datorn och mobilen.
+Efter varje ändring i `helper/`:
+
+```sh
+python3 helper/build-zip.py
+```

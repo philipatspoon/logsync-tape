@@ -1,15 +1,15 @@
-// Service worker för Logsync: gör att den publicerade appen startar utan nät.
+// Service worker för Logsync Tape: gör att den publicerade appen startar utan nät.
 // Appen själv hämtas alltid från nätet först (så att nya versioner slår igenom direkt)
 // och från cachen bara när nätet saknas. Biblioteken från CDN har versionsnummer i
 // adressen och ändras aldrig, så de tas från cachen direkt.
-const CACHE = 'logsync-v2';
+const CACHE = 'logsync-tape-v1';
 const CDN = 'https://cdn.jsdelivr.net/';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html']).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('logsync-tape-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);

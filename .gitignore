@@ -1,2 +1,7 @@
 __pycache__/
 .DS_Store
+node_modules/
+docs/rus/
+# Det lokala uppdraget citerar kundmanuset.
+docs/CODEX-UPPDRAG.md
+docs/OMBYGGNAD-LOGG.md

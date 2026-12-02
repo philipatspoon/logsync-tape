@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Logsync</title>
+<title>Logsync Tape</title>
 <style>
 :root{
   /* Grundpalett */
   --black:#0c0c0b;--cream:#faf7f2;--g200:#e6deda;--g400:#bdb0aa;--g600:#706864;--g800:#272727;
   --blue200:#a8ceff;--blue300:#66a8ff;--blue500:#094fff;--green300:#d7fa6f;--orange300:#ff9c55;--orange500:#ff6430;--purple300:#e782f7;
   --core:var(--blue200);--guest:var(--blue500);--moment:var(--orange300);--script:var(--purple300);--info:var(--g400);
-  --font:"VH Custom",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --track-title:-0.03em;--track-sub:-0.02em;--track-tight:-0.01em;
 }
 :root,[data-theme=dark]{
@@ -272,108 +272,23 @@ body.mode-phone{overflow:auto}
 #toast button{background:var(--bg);color:var(--text)}
 #toast.show{display:flex}
 
-/* ---------- Stage (preview + host display) – svart botten, vit text ---------- */
-.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0c0c0b;color:#fff;overflow:hidden;font-family:var(--font);letter-spacing:-0.01em;--accent:#faf7f2;-webkit-font-smoothing:antialiased}
-.st-c{position:absolute;inset:0}
-.st{position:absolute;inset:0;display:flex;flex-direction:column;padding:60px 120px 0}
-.st-top{display:flex;justify-content:space-between;align-items:center;height:72px;flex:none;font-size:30px;font-weight:400;letter-spacing:-0.02em;color:#6f6864}
-.st-sec,.st-right{display:flex;gap:18px;align-items:center;white-space:nowrap}
-.st-kind{color:#a59d98}
-.blogo{display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff}
-.blogo svg,.blogo img{height:100%;width:auto;max-width:100%;display:block}
-.blogo.mono svg,.blogo.mono img{filter:brightness(0) invert(1)}
-.st-right .blogo{height:54px;max-width:300px;margin-left:12px}
-.st-fu-hint{color:var(--accent)}
-.st-pos{font-variant-numeric:tabular-nums}
-.fu-pre{font-size:.42em;color:#6f6864;margin-top:1.1em;line-height:1.12;letter-spacing:-0.025em;text-wrap:balance}
-.fu-pre .fu-label{font-size:.66em;color:#4f4a47}
-/* tidskod */
-.st-tc{position:absolute;top:60px;height:72px;left:0;right:0;margin:auto;width:fit-content;display:flex;align-items:center;gap:0;font-size:28px;color:#4f4a47;letter-spacing:0;pointer-events:none;transition:color .3s}
-.st-tc.off{display:none}
-.st-tc i{display:inline-block;width:.6em;text-align:center;font-style:normal}
-.st-tc b{display:inline-block;width:.32em;text-align:center;font-weight:400;opacity:.7}
-.st-tc .dot{width:12px;height:12px;border-radius:50%;background:#3a3735;margin-right:14px}
-.st-tc.run{color:#a59d98}
-.st-tc.rec .dot{background:#ff6430;animation:blink 2s ease-in-out infinite}
-@keyframes blink{50%{opacity:.25}}
-/* övergångar */
-.w{display:inline-block}
-.w,.rise{animation:wIn .6s cubic-bezier(.16,.84,.3,1) both;animation-delay:calc(var(--d,0ms) + var(--i,0)*16ms)}
-.dir-back .w,.dir-back .rise{animation-name:wInBack}
-@keyframes wIn{from{opacity:0;transform:translateY(.38em);filter:blur(8px)}}
-@keyframes wInBack{from{opacity:0;transform:translateY(-.3em);filter:blur(8px)}}
-.shrink{animation:shrink .55s cubic-bezier(.3,.7,.2,1) both}
-@keyframes shrink{from{font-size:1em;color:#fff;margin-bottom:.25em}}
-.chip-in{animation:wIn .45s cubic-bezier(.16,.84,.3,1) both}
-.fade-in{animation:fadeIn .5s ease both}
-@keyframes fadeIn{from{opacity:0}}
-.st-out{pointer-events:none;z-index:0}
-.out-up{animation:outUp .22s cubic-bezier(.55,0,.8,.2) forwards}
-.out-down{animation:outDown .22s cubic-bezier(.55,0,.8,.2) forwards}
-.out-fade{animation:outFade .45s ease forwards}
-@keyframes outUp{to{opacity:0;transform:translateY(-40px);filter:blur(4px)}}
-@keyframes outDown{to{opacity:0;transform:translateY(40px);filter:blur(4px)}}
-@keyframes outFade{to{opacity:0}}
-.out-up .st-top,.out-down .st-top{opacity:0}
-.soft-in .fit-inner{animation:fadeIn .3s ease both}
-.fit{flex:1;min-height:0;display:flex;overflow:hidden;padding:24px 0}
-.fit-inner{margin:auto 0;width:100%}
-.q{font-weight:400;line-height:1.02;letter-spacing:-0.035em;text-wrap:balance}
-.q-ctx{font-size:.45em;color:#6f6864;margin-bottom:.8em;line-height:1.1;letter-spacing:-0.025em}
-.fu-label,.info-label,.m-label{font-size:.28em;font-weight:400;letter-spacing:-0.015em;color:#8f8783;margin-bottom:.4em}
-.info{font-size:.32em;line-height:1.28;color:#a59d98;margin-top:1.5em;padding-top:.8em;border-top:2px solid #232322;letter-spacing:-0.015em}
-.info .info-label{font-size:.85em}
-.m-title{line-height:1;letter-spacing:-0.035em;margin-bottom:.45em}
-.m-rules{font-size:.4em;line-height:1.22;color:#a59d98;margin-bottom:1.1em;letter-spacing:-0.02em;text-wrap:pretty}
-.m-label{font-size:.3em}
-.m-item{font-size:1.3em;line-height:1;letter-spacing:-0.04em;margin:.05em 0 .5em;text-wrap:balance}
-.m-prev{display:flex;flex-wrap:wrap;gap:.9em;font-size:.3em;color:#6f6864;letter-spacing:-0.015em}
-.m-prev b{font-weight:400;color:#a59d98;margin-right:.35em}
-.sc-dir{font-size:.46em;color:#6f6864;margin:.55em 0;line-height:1.2;letter-spacing:-0.02em}
-.sc-line{margin:.4em 0;line-height:1.03;letter-spacing:-0.035em}
-.sc-name{display:block;font-size:.38em;letter-spacing:-0.015em;color:#8f8783;margin-bottom:.15em}
-.sc-line.me{color:#fff}
-.sc-line.other{color:#8f8783}
-.st-next{height:110px;flex:none;display:flex;align-items:center;gap:22px;font-size:32px;color:#4f4a47;min-width:0;letter-spacing:-0.02em}
-.st-next .lbl{flex:none;color:#8f8783}
-.st-next .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st-next em{font-style:normal}
-.st-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:#161615}
-.st-progress i{display:block;height:100%;background:#4f4a47}
-.st-black{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px;background:#0c0c0b}
-.st-black .blogo{height:210px;max-width:1100px;opacity:.13}
-.st-black .blogo.spin{animation:spin 120s linear infinite}
-.st-black div{font-size:38px;letter-spacing:-0.025em;color:#2f2d2b}
-@keyframes spin{to{transform:rotate(360deg)}}
-.st-empty{position:absolute;inset:0;display:grid;place-items:center;color:#4a4643;font-size:48px}
-.cue-layer{position:absolute;inset:0;pointer-events:none}
-.cue{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;max-width:1720px;top:40px;background:var(--accent);color:var(--accent-fg,#0c0c0b);font-size:76px;letter-spacing:-0.035em;line-height:1.05;padding:22px 92px;text-align:center;
-  clip-path:polygon(46px 0,calc(100% - 46px) 0,100% 50%,calc(100% - 46px) 100%,46px 100%,0 50%);animation:cueIn .3s ease-out,cuePulse 1.1s ease-in-out .3s 3}
-@keyframes cueIn{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
-@keyframes cuePulse{50%{transform:scale(1.04)}}
-
-/* ---------- Host display window ---------- */
-body.mode-display{background:#0c0c0b;overflow:hidden}
-body.mode-display.idle{cursor:none}
-.d-hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#272727;color:#faf7f2;padding:10px 18px;font-size:14px;transition:opacity .4s;z-index:5}
-body.idle .d-hint{opacity:0}
-
-@media (max-width:1150px){
-  .op-live{grid-template-columns:270px minmax(0,1fr)}
-  .side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap}
-  .side .panel{flex:1 1 300px}
-  .op-edit{grid-template-columns:1fr}
-  .ed-meta{grid-template-columns:1fr}
-}
+/* Operatörens manus och inspelningslogg */
+.script-preview{padding:20px;max-height:42vh;overflow:auto;min-height:180px}
+.script-preview h2{font-size:20px;margin:12px 0}.script-text{font-size:18px;line-height:1.55;white-space:normal}
+.take-label{color:var(--acc);font-size:13px;font-weight:700}.rd-insert{padding:12px;color:#a8ceff;border-block:1px dashed #555;font-size:12px}.rd-insert small{display:block;color:var(--muted)}
+.rd-card.alternative{margin-left:18px;border-left:2px solid #e782f7}.variants{display:flex;gap:8px;margin-top:12px}
+.rd-head select{width:100%;margin-top:8px}.ed-sec>.set-grid{padding:12px}.ed-card-top b{flex:1;font-size:13px}.ed-card textarea{min-height:90px}
+@media(max-width:1200px){.op-live{grid-template-columns:260px minmax(0,1fr)}.side{display:none}.op-hdr{gap:8px}.lg-top{flex-wrap:wrap}}
+@media(max-width:750px){.op-live{grid-template-columns:200px minmax(0,1fr)}.center{padding:10px}.brand{font-size:14px}.timer{display:none}.op-edit{grid-template-columns:180px minmax(0,1fr)}.ed-meta,.set-grid{grid-template-columns:1fr}.script-text{font-size:16px}.ph-pair{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <script>
 'use strict';
 /* ======================================================================
-   Logsync – frågeskärm för programledare, med logg mot kamerans tidskod
-   En fil. Operatören (#) styr, värdskärmen (#display) visar, mobilen (#phone) läser tidskod.
-   All data (manus, logg, inställningar, typsnitt) ligger i webbläsarens lagring, inte i koden.
+   Logsync Tape – operatörsmanus och tagningar mot kamerans tidskod
+   En fil. Operatören loggar mot manus, mobilen (#phone) läser tidskod.
+   Manusändringar, logg och inställningar sparas i webbläsaren.
    ====================================================================== */
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -383,8 +298,7 @@ const nl2br=s=>esc(s).replace(/\n/g,'<br>');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Math.random().toString(36).slice(2,10);
 
-const LS_FONTS='vh.fonts.v1',LS_BRAND='vh.brand.v1';
-const LS_DATA='vh.data.v1', LS_LIVE='vh.live.v1', LS_SETTINGS='vh.settings.v1', LS_VM='vh.vm.v1', LS_LOG='vh.log.v1';
+const LS_DATA='lst.data.v1', LS_LIVE='lst.live.v1', LS_SETTINGS='lst.settings.v1', LS_LOG='lst.log.v1';
 // Tidskod: [nominella rutor per TC-sekund, verkliga rutor per sekund]
 const FPS={'23.976':[24,24000/1001],'24':[24,24],'25':[25,25],'29.97':[30,30000/1001],'30':[30,30],'50':[50,50],'59.94':[60,60000/1001],'60':[60,60]};
 const p2=n=>String(n).padStart(2,'0');
@@ -404,8 +318,7 @@ function parseTC(str,nom){
   return (h*3600+m*60+sec)*nom+f;
 }
 function fmtDur(ms){const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+p2(s%60);}
-const CH=('BroadcastChannel' in window)?new BroadcastChannel('vh-sync'):null;
-const MODE=location.hash.startsWith('#display')?'display':location.hash.startsWith('#phone')?'phone':'operator';
+const MODE=location.hash.startsWith('#phone')?'phone':'operator';
 
 const KINDS={core:'Kärnfråga',guest:'Gästfråga',moment:'Moment',script:'Manus',info:'Info / slide'};
 // Små former som skiljer korttyperna åt i listan
@@ -415,99 +328,16 @@ const HM_PATH={oval:['0 0 100 70','<ellipse cx="50" cy="35" rx="48" ry="32"/>'],
   shield:['0 0 100 70','<rect x="6" y="6" width="88" height="58" rx="14"/>']};
 const KIND_HM={core:['oval','#a8ceff'],guest:['link','#66a8ff'],moment:['hourglass','#ff9c55'],script:['shield','#e782f7'],info:['oval','#bdb0aa']};
 const hm=k=>{const [n,c]=KIND_HM[k]||KIND_HM.info,[vb,d]=HM_PATH[n];return `<svg class="hm" viewBox="${vb}" style="fill:${c}" aria-hidden="true">${d}</svg>`;};
-const accentOptions=()=>{const o=Object.entries(ACCENTS),have=new Set(o.map(x=>x[0]));((BRAND&&BRAND.colors)||[]).forEach(c=>{if(!have.has(c)){have.add(c);o.push([c,'Branding '+c]);}});if(!have.has(settings.accent)) o.push([settings.accent,settings.accent]);return o;};
-const ACCENTS={'#faf7f2':'Vit (standard)','#d7fa6f':'Lime','#a8ceff':'Ljusblå','#ff9c55':'Orange','#e782f7':'Lila'};
-const HOST_LABELS={
-  sv:{core:'Kärnfråga',guest:'Gästfråga',moment:'Moment',script:'Manus',info:'Info',followUp:'Följdfråga',next:'Nästa',background:'Bakgrund',empty:'Inget kort valt'},
-  en:{core:'Core question',guest:'Guest question',moment:'Moment',script:'Script',info:'Note',followUp:'Follow-up',next:'Next',background:'Background',empty:'No card selected'}
-};
+
 const DEFAULT_SETTINGS={
-  fontScale:1, showNext:true, tcMode:'timer', showProgress:true, previewFollowUp:true, animations:true,
-  mirror:false, hostLang:'sv', accent:'#faf7f2', cueSeconds:8, showMark:true, hostName:'Programledare',
-  cues:['Följdfråga?','Gå vidare','Avrunda','30 sek kvar','Ta om frågan','Snyggt – fortsätt'],
-  fps:'25', tcSync:null, camLatency:80, ocrRoi:null, syncOnRec:true, camDeviceId:null, phoneSession:null, publicUrl:'https://philipatspoon.github.io/logsync/',
-  logTags:['Bra svar','Bra tagning','Omtag','Klipp bort','Citat','Skratt','Strul','Tappade tråden']
+  hostName:'Programledare',
+  fps:'25', tcSync:null, camLatency:80, ocrRoi:null, syncOnRec:true, camDeviceId:null, phoneSession:null, publicUrl:'https://philipatspoon.github.io/logsync-tape/',
+  order:'block', logTags:['Bra tagning','Omtag','Alternativ tagning','Slask']
 };
 // Inställningar som hör till den här datorn och inspelningsdagen – följer inte med i backup eller återställning
 const MACHINE_KEYS=['tcSync','fps','camLatency','ocrRoi','camDeviceId','phoneSession','publicUrl'];
 const keepMachine=S=>Object.fromEntries(MACHINE_KEYS.filter(k=>k in S).map(k=>[k,S[k]]));
-const DEFAULT_LIVE={cardId:null,reveal:0,blackout:false,showInfo:false,cue:null,visited:{},skipped:{},timer:{running:false,startedAt:0,acc:0},rec:{on:false,clip:0,lastKey:null}};
-
-/* ---------------------------------------------------------------------
-   Branding – logotyp, namn och färger. Hämtas från en webbplats eller läggs in för hand,
-   sparas i webbläsaren och används i alla fönster. Ingen branding ligger i koden.
-   --------------------------------------------------------------------- */
-let BRAND=null;
-function getBrand(){try{const b=JSON.parse(localStorage.getItem(LS_BRAND));return b&&typeof b==='object'?b:null;}catch(e){return null;}}
-function loadBrand(){BRAND=getBrand();}
-// Rensar en SVG från allt som kan köra kod eller hämta något utifrån
-function cleanSvg(src){
-  const doc=new DOMParser().parseFromString('<!doctype html><body>'+String(src||''),'text/html'),svg=doc.querySelector('svg');if(!svg) return null;
-  svg.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video,animate,set,animateTransform,animateMotion,title,desc').forEach(n=>n.remove());
-  svg.querySelectorAll('a').forEach(n=>n.replaceWith(...n.childNodes));
-  svg.querySelectorAll('style').forEach(n=>{if(/@import|url\(|expression/i.test(n.textContent)) n.remove();});
-  [svg,...svg.querySelectorAll('*')].forEach(n=>{for(const at of [...n.attributes]){const k=at.name.toLowerCase(),v=at.value.trim();
-    if(k.startsWith('on')||((k==='href'||k==='xlink:href')&&!/^(#|data:image\/(png|jpeg|webp|gif);)/i.test(v))||(k==='style'&&/url\(|expression|@import/i.test(v))) n.removeAttribute(at.name);}});
-  if(!svg.getAttribute('viewBox')){const w=parseFloat(svg.getAttribute('width')),h=parseFloat(svg.getAttribute('height'));if(w>0&&h>0) svg.setAttribute('viewBox',`0 0 ${w} ${h}`);else return null;}
-  ['width','height','class','id','style'].forEach(k=>svg.removeAttribute(k));svg.setAttribute('aria-hidden','true');
-  const vb=svg.getAttribute('viewBox').split(/[\s,]+/).map(Number),ratio=vb[3]>0?+(vb[2]/vb[3]).toFixed(2):1;
-  return {kind:'svg',svg:svg.outerHTML,ratio};
-}
-function cleanLogo(l){
-  if(!l) return null;
-  if(l.kind==='svg'){const c=cleanSvg(l.svg);return c?{...c,label:l.label||''}:null;}
-  return l.kind==='img'&&/^data:image\/(png|jpeg|webp|gif|x-icon|vnd\.microsoft\.icon);base64,/i.test(l.src||'')?{kind:'img',src:l.src,ratio:+l.ratio||1,label:l.label||''}:null;
-}
-function saveBrand(b){
-  if(b){b={url:String(b.url||''),name:String(b.name||''),logo:cleanLogo(b.logo),mono:b.mono!==false,colors:(b.colors||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,12)};
-    if(!write(LS_BRAND,b)){toast('Logotypen fick inte plats i webbläsarens lagring. Välj en mindre fil.');return false;}}
-  else localStorage.removeItem(LS_BRAND);
-  loadBrand();try{CH&&CH.postMessage({type:'vh:brand'});}catch(e){}
-  refitStages();if(typeof renderBrandHeader==='function') renderBrandHeader();
-  return true;
-}
-// Logotypen som HTML. cls: corner (värdskärmens hörn), big (standby), hdr (operatörens sidhuvud), tile (förhandsvisning)
-function logoHTML(l,cls,mono){
-  if(!l) return '';
-  const c=`blogo ${cls}${mono?' mono':''}${cls==='big'&&l.ratio>=0.8&&l.ratio<=1.25?' spin':''}`;
-  return l.kind==='svg'?`<span class="${c}">${l.svg}</span>`:`<span class="${c}"><img src="${esc(l.src)}" alt=""></span>`;
-}
-const brandLogo=cls=>BRAND&&BRAND.logo?logoHTML(BRAND.logo,cls,BRAND.mono!==false):'';
-// Mörk eller ljus text på en färg
-function darkOn(hex){const m=/^#([0-9a-f]{6})$/i.exec(hex||'');if(!m) return true;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>140;}
-
-/* ---------------------------------------------------------------------
-   Typsnitt – egna typsnittsfiler sparas i webbläsaren och används i alla fönster
-   --------------------------------------------------------------------- */
-function getFonts(){try{const f=JSON.parse(localStorage.getItem(LS_FONTS));return f&&Array.isArray(f.faces)?f:{faces:[]};}catch(e){return {faces:[]};}}
-function applyFonts(){
-  let st=document.getElementById('userFonts');if(!st){st=document.createElement('style');st.id='userFonts';document.head.appendChild(st);}
-  st.textContent=getFonts().faces.map(f=>`@font-face{font-family:"VH Custom";src:url(${f.data});font-weight:${/^\d{3}( \d{3})?$/.test(String(f.weight))?f.weight:400};font-style:normal;font-display:block}`).join('\n');
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(refitStages);
-}
-// Texten passas in efter typsnittets mått: passa in igen när ett typsnitt har laddats
-function refitStages(){document.querySelectorAll('.stage').forEach(el=>{if(el._v){el._plain=null;renderStage(el,el._v);}});}
-function fontWeight(name,buf){
-  try{ // TTF/OTF: läs vikten ur OS/2-tabellen
-    const d=new DataView(buf),n=d.getUint16(4);
-    for(let i=0;i<n;i++){const o=12+i*16;if(d.getUint32(o)===0x4f532f32) return d.getUint16(d.getUint32(o+8)+4);}
-  }catch(e){}
-  const m=String(name).toLowerCase();
-  return /thin|hairline/.test(m)?100:/extra\s*-?light|ultra\s*-?light/.test(m)?200:/light/.test(m)?300:/medium/.test(m)?500:/semi\s*-?bold|demi/.test(m)?600:/extra\s*-?bold|ultra\s*-?bold/.test(m)?800:/bold/.test(m)?700:/black|heavy/.test(m)?900:400;
-}
-async function addFontFiles(files){
-  const cur=getFonts(),types={ttf:'font/ttf',otf:'font/otf',woff:'font/woff',woff2:'font/woff2'};
-  for(const f of files){
-    const ext=f.name.split('.').pop().toLowerCase();if(!types[ext]){toast(`${f.name}: okänt format (använd .woff2, .ttf eller .otf)`);continue;}
-    const buf=await f.arrayBuffer(),w=fontWeight(f.name,buf);
-    let bin='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000) bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
-    cur.faces=cur.faces.filter(x=>x.weight!==w);cur.faces.push({weight:w,name:f.name,data:`data:${types[ext]};base64,${btoa(bin)}`});
-  }
-  cur.faces.sort((a,b)=>a.weight-b.weight);
-  if(!write(LS_FONTS,cur)){toast('Typsnittet fick inte plats i webbläsarens lagring. Använd .woff2-filer, de är minst.');return;}
-  applyFonts();try{CH&&CH.postMessage({type:'vh:fonts'});}catch(e){}
-}
-function fontStatus(){const F=getFonts(),f=F.faces;return f.length?(F.family?`<b>${esc(F.family)}</b>: `:'')+f.map(x=>`${esc(x.name)} (${esc(x.weight)})`).join(', '):'Inget eget typsnitt inläst – systemets typsnitt används';}
+const DEFAULT_LIVE={cardId:null,reveal:0,visited:{},skipped:{},timer:{running:false,startedAt:0,acc:0},rec:{on:false,clip:0,lastKey:null}};
 
 /* ---------------------------------------------------------------------
    PARSER – tolkar manus (Google Docs-HTML eller ren text) till en episod
@@ -534,6 +364,7 @@ function textToLines(txt){
   const out=[];let first=true;
   for(const raw of String(txt).replace(/\r/g,'').split('\n')){
     const t=raw.replace(/\u00a0/g,' ').trim(); if(!t) continue;
+    if(/^(?:##\s*)?[1-8][.)]\s/.test(t)){out.push({type:'h2',text:t.replace(/^##\s*/, '')});first=false;continue;}
     if(first){out.push({type:'h1',text:t});first=false;continue;}
     if(RX.bullet.test(t)) out.push({type:'li',text:t.replace(RX.bullet,'')});
     else if(RX.sub.test(t)) out.push({type:'h3',text:t});
@@ -556,6 +387,7 @@ function expandLines(lines){
   return out;
 }
 function parseScript(lines){
+  if(lines.some(l=>/^(?:##\s*)?[1-8][.)]\s/.test(l.text.trim())))return parseNumberedScript(lines);
   lines=expandLines(lines);
   const ep={id:uid(),title:'',guest:'',guestTitle:'',sections:[]};
   let sec=null,kind='core',last=null,moment=null,script=null,preCount=0;
@@ -616,6 +448,61 @@ function parseScript(lines){
   }
   return ep;
 }
+const CARD_TYPES=['Påa','Ava','Eftersamtal','Intro','Avrundning','Extrapåa','Replik','Följdfråga'];
+const cleanScript=s=>String(s||'').replace(/^#{1,6}\s*/, '').replace(/\*\*/g,'').trim();
+function parseNumberedScript(lines){
+  const ep={id:uid(),title:'Nytt manus',guest:'',guestTitle:'',sections:[]};
+  let sec=null,last=null,sub='',extra=false,afterInsert=false,alternative=false;
+  const loose=t=>/Exempel på svarsområden|TBA|osv\s+osv|bla\s+bla|\[fråga\]|på sitt eget sätt|svarar som .* vill|xxxx|berättar om|Kom gärna in på/i.test(t)||/^[A-ZÅÄÖÉ ]+:\s*$/.test(t);
+  const classify=t=>extra?'Extrapåa':loose(t)?'Följdfråga':afterInsert?'Ava':/\bpåa\b/i.test(t)?'Påa':/intro/i.test(sec.title)?'Intro':/avrundning/i.test(sec.title)?'Avrundning':/Eftersamtal/i.test(sec.title)?'Eftersamtal':/Påa/i.test(sec.title)?'Påa':'Replik';
+  for(const raw of lines.flatMap(l=>String(l.text||'').split('\n').map(text=>({...l,text})))){
+    let t=cleanScript(raw.text);if(!t)continue;
+    const head=t.match(/^([1-8])[.)]\s+(.+)/);
+    if(head){const n=+head[1];sec={id:uid(),segment:n,title:head[2],block:1,place:'',cards:[]};ep.sections.push(sec);last=null;sub='';extra=false;afterInsert=false;alternative=false;continue;}
+    if(!sec){if(raw.type==='h1')ep.title=t.replace(/\s+\(från Google Docs.*$/i,'');continue;}
+    if(/^Extra påor\/avor/i.test(t)){extra=true;sub='Extra påor/avor';last=null;continue;}
+    if(/^▶/.test(t)){if(last?.alternativeOf){last.type='Påa';const main=sec.cards.find(c=>c.id===last.alternativeOf);if(main)main.type='Påa';}sec.cards.push({...newCard('insert',t),type:'Inslag',subsegment:sub});afterInsert=true;last=null;alternative=false;continue;}
+    if(/^Alternativ\b/i.test(t)){alternative=true;continue;}
+    const sm=t.match(/^(?:\((\d+\s*[a-z])\)|(\d+\s*[a-z])\.?)\s*/i);
+    if(sm){sub=(sm[1]||sm[2]).replace(/\s/g,'').toUpperCase();t=t.slice(sm[0].length).trim();last=null;if(!t)continue;}
+    t=t.replace(/^[-•]\s+/, '');
+    const speaker=/^[A-ZÅÄÖÉ][A-ZÅÄÖÉ ]*(?:\s*\([^)]*\))?:/;
+    const separate=extra||raw.type==='li'||speaker.test(t)||loose(t)||!!sm||!last;
+    if(!separate&&!alternative){last.text+='\n'+t;if(loose(last.text))last.type='Följdfråga';else if(last.type==='Följdfråga')last.type='Replik';continue;}
+    const c={...newCard('script',t),type:classify(t),subsegment:sub};
+    if(alternative&&last){c.alternativeOf=last.alternativeOf||last.id;c.type=last.type;c.alternative=true;}
+    sec.cards.push(c);last=c;afterInsert=false;alternative=false;
+  }
+  return ep;
+}
+function blockOf(c,s){return Number(c.block||s.block)||1;}
+function programSections(ep=activeEp()){return [...ep.sections].sort((a,b)=>(a.segment||99)-(b.segment||99));}
+function orderedCards(ep=activeEp()){
+  const cards=programSections(ep).flatMap(s=>s.cards);
+  if(settings.order!=='block')return cards;
+  const sec=new Map(ep.sections.flatMap(s=>s.cards.map(c=>[c.id,s])));
+  const rank=c=>blockOf(c,sec.get(c.id));
+  return cards.sort((a,b)=>rank(a)-rank(b));
+}
+function reconcileScript(cur,ep){
+  const norm=t=>String(t||'').toLocaleLowerCase('sv-SE').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  for(let si=0;si<ep.sections.length;si++){
+    const s=ep.sections[si],old=cur.sections.find(x=>s.segment?x.segment===s.segment:norm(x.title)===norm(s.title))||cur.sections[si];if(!old)continue;
+    s.id=old.id;s.block=old.block??s.block;s.place=old.place??s.place;
+    const used=new Set(),mapping=new Map(),matches=new Map();
+    // Matcha oförändrad text först, innan ordningsmatchning tar några id:n.
+    s.cards.forEach(c=>{const o=old.cards.find(x=>!used.has(x.id)&&x.kind===c.kind&&!!x.alternativeOf===!!c.alternativeOf&&norm(x.text)===norm(c.text));if(o){matches.set(c,o);used.add(o.id);}});
+    s.cards.forEach((c,i)=>{if(matches.has(c))return;const o=old.cards[i];if(o&&!used.has(o.id)&&o.kind===c.kind&&!!o.alternativeOf===!!c.alternativeOf&&o.subsegment===c.subsegment){matches.set(c,o);used.add(o.id);}});
+    s.cards.forEach(c=>{const o=matches.get(c);if(o){mapping.set(c.id,o.id);c.id=o.id;if('block' in o)c.block=o.block;}});
+    s.cards.forEach(c=>{if(c.alternativeOf)c.alternativeOf=mapping.get(c.alternativeOf)||c.alternativeOf;});
+  }
+  return ep;
+}
+function takeFor(id){return epLog().takes?.[id]||1;}
+function selectedTake(id,take){return epLog().selected?.[id]===take;}
+function isSlask(id,take){return epLog().entries.some(e=>e.cardId===id&&(e.take||1)===take&&e.kind==='tag'&&e.tag==='Slask');}
+function takeBin(id,take){const s=findCard(id)?.sec;return isSlask(id,take)||!s?'Slask':`${s.segment||''} ${s.title}`.trim();}
+
 // PARSER-END
 
 function htmlToLines(html){
@@ -631,7 +518,14 @@ function htmlToLines(html){
   (function walk(el){for(const n of el.children){
     const t=n.tagName;
     if(/^H[1-6]$/.test(t)) out.push({type:t==='H1'?'h1':t==='H2'?'h2':'h3',text:clean(deep(n))});
-    else if(t==='LI') out.push({type:'li',text:clean(deep(n))});
+    else if(t==='LI'){
+      let text=clean(deep(n));
+      if(n.parentElement.tagName==='OL'&&!/^\d+[.)]/.test(text)){
+        const num=Number(n.value||0)||Number(n.parentElement.getAttribute('start')||1)+[...n.parentElement.children].indexOf(n);
+        if(num<=8&&!/^[A-ZÅÄÖ ]+:/.test(text))text=num+'. '+text;
+      }
+      out.push({type:'li',text});
+    }
     else if(t==='P') out.push({type:n.classList.contains('title')?'h1':'p',text:clean(deep(n))});
     else if(/^(STYLE|SCRIPT|META|TITLE)$/.test(t)) continue;
     else walk(n);
@@ -639,207 +533,35 @@ function htmlToLines(html){
   return out;
 }
 
-const SEED={"id": "ep-exempel", "title": "Exempel – byt ut mot ditt manus", "guest": "Gästens namn", "guestTitle": "Titel, företag", "sections": [{"id": "s-ex1", "title": "BLOCK 1 (UPPVÄRMNING)", "cards": [{"id": "c-ex1", "kind": "core", "text": "Vad gjorde du i morse innan du kom hit?", "followUp": "", "background": "", "rules": "", "listLabel": "", "list": [], "recurring": true, "scale": 1}, {"id": "c-ex2", "kind": "core", "text": "Vilken regel skulle du ta bort om du fick?", "followUp": "", "background": "", "rules": "", "listLabel": "", "list": [], "recurring": false, "scale": 1}, {"id": "c-ex3", "kind": "guest", "text": "Du har bytt bransch flera gånger. Vad har du tagit med dig från den första?", "followUp": "Vad lämnade du helst kvar?", "background": "Bakgrund syns bara för dig. Tryck I för att visa den för programledaren.", "rules": "", "listLabel": "", "list": [], "recurring": false, "scale": 1}]}, {"id": "s-ex2", "title": "MOMENT – Rangordna", "cards": [{"id": "c-ex4", "kind": "moment", "text": "Rangordna", "followUp": "", "background": "", "rules": "Programledaren läser upp ett alternativ i taget. Gästen placerar varje alternativ på en lista från 1 till 4 utan att veta vad som kommer sedan.", "listLabel": "Frukostar", "list": ["Gröt", "Smörgås", "Yoghurt", "Bara kaffe"], "recurring": false, "scale": 1}]}, {"id": "s-ex3", "title": "OUTRO", "cards": [{"id": "c-ex5", "kind": "script", "text": "Dörren öppnas.\nGäst: Tack för att jag fick komma.\nProgramledare: Tack själv!\nGästen går ut. Programledaren står kvar.", "followUp": "", "background": "", "rules": "", "listLabel": "", "list": [], "recurring": false, "scale": 1}]}]};
 
 /* ---------------------------------------------------------------------
-   Stage – samma rendering i förhandsvisning och på värdskärmen
+   Inspelningstimer och kalibrering
    --------------------------------------------------------------------- */
 function fmtTime(ms){ms=Math.max(0,ms|0);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
 const timerMs=t=>t?(t.acc+(t.running?Date.now()-t.startedAt:0)):0;
 
-function scriptLines(text,hostName){
-  return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
-    const m=l.match(/^([A-ZÅÄÖ][\wÅÄÖåäöéü .'\-]{0,24}):\s+(.+)$/);
-    if(m){const me=hostName && m[1].trim().toLowerCase()===hostName.toLowerCase();
-      return `<div class="sc-line ${me?'me':'other'}"><span class="sc-name">${esc(m[1])}</span>${esc(m[2])}</div>`;}
-    return `<div class="sc-dir">${esc(l)}</div>`;
-  }).join('');
-}
+function tickCal(el,fps){if(!el)return;const t=el.querySelector('[data-cal]');if(t)t.textContent=framesToTC(clockFrames(fps,Date.now()),FPS[fps][0]);}
 
-// Ord-för-ord-spans för animation (on=false ger vanlig text)
-function W(text,on,base=0){
-  if(!on) return nl2br(text);
-  let i=0;
-  return String(text||'').split('\n').map(line=>line.split(/\s+/).filter(Boolean)
-    .map(w=>`<span class="w" style="--i:${Math.min(i++,30)};--d:${base}ms">${esc(w)}</span>`).join(' ')).join('<br>');
-}
-const R=(on,i,base=0)=>on?` rise" style="--i:${i};--d:${base}ms`:'';
-
-function stageHTML(v,mode){
-  if(!v) return `<div class="st-empty">…</div>`;
-  if(v.calib) return `<div class="st-calib"><div class="cal-tc" data-cal></div><div class="cal-t">Kalibrering · rikta kameran hit</div></div>`;
-  if(v.blackout) return `<div class="st-black${mode==='fade'?' fade-in':''}">${brandLogo('big')}<div>${esc(v.showTitle||'')}</div></div>`;
-  if(v.empty) return `<div class="st-empty">${esc(v.L.empty)}</div>`;
-  const L=v.L,card=mode==='card'||mode==='fade',rev=mode==='reveal',D=card?230:0;
-  let body='';
-  if(v.kind==='moment'){
-    const n=v.list.length,k=v.revealed;
-    if(k<=0||!n){
-      body=`<div class="m-title">${W(v.text,card,D)}</div>${v.rules?`<div class="m-rules${R(card,6,D)}">${nl2br(v.rules)}</div>`:''}${n?`<div class="m-label${R(card,9,D)}">${esc(v.listLabel||'')}${v.listLabel?' · ':''}${n} st</div>`:''}`;
-    }else{
-      const on=card||rev;
-      body=`<div class="m-label">${esc(v.listLabel||v.text)} · ${k} / ${n}</div><div class="m-item">${W(v.list[k-1],on,D)}</div>`+
-        (k>1?`<div class="m-prev">${v.list.slice(0,k-1).map((x,i)=>`<span class="${rev&&i===k-2?'chip-in':''}"><b>${i+1}</b>${esc(x)}</span>`).join('')}</div>`:'');
-    }
-  }else if(v.kind==='script'){
-    let n=0;
-    body=scriptLines(v.text,v.hostName);
-    if(card) body=body.replace(/<div class="(sc-[a-z]+[^"]*)"/g,(m,c)=>`<div class="${c} rise" style="--i:${Math.min(n++*3,36)};--d:${D}ms"`);
-  }else if(v.followUp){
-    body=`<div class="q q-ctx${rev?' shrink':''}">${nl2br(v.text)}</div><div class="fu-label${R(rev||card,0,rev?120:D)}">${esc(L.followUp)}</div><div class="q">${W(v.followUp,rev||card,rev?160:D+80)}</div>`;
-  }else{
-    body=`<div class="q">${W(v.text,card,D)}</div>`;
-    if(v.fuPreview) body+=`<div class="fu-pre${R(card,14,D)}"><div class="fu-label">${esc(L.followUp)}</div>${nl2br(v.fuPreview)}</div>`;
-  }
-  if(v.info) body+=`<div class="info${R(true,0,0)}"><div class="info-label">${esc(L.background)}</div>${nl2br(v.info)}</div>`;
-  const right=[
-    v.hasFollowUp&&!v.followUp&&!v.fuPreview?`<span class="st-fu-hint">+ ${esc(L.followUp)}</span>`:'',
-    v.showProgress&&v.pos?`<span class="st-pos">${esc(v.pos)}</span>`:'',
-    v.showMark?brandLogo('corner'):''
-  ].join('');
-  return `<div class="st">
-    <div class="st-top"><div class="st-sec">${v.section.toLowerCase().includes((L[v.kind]||'').toLowerCase())?'':`<span class="st-kind">${esc(L[v.kind]||'')}</span><span>·</span>`}<span>${esc(v.section)}</span>${v.recurring?'<span>↻</span>':''}</div><div class="st-right">${right}</div></div>
-    <div class="fit"><div class="fit-inner">${body}</div></div>
-    <div class="st-next${card?' fade-in':''}">${v.showNext&&v.next?`<span class="lbl">${esc(L.next)}</span><span class="txt">${v.nextSection?`<em>${esc(v.nextSection)} · </em>`:''}${esc(v.next)}</span>`:''}</div>
-    <div class="st-progress"><i style="width:${(v.overall*100).toFixed(1)}%"></i></div>
-  </div>`;
-}
-
-// Hitta största storlek som får plats, skala sedan med vald textstorlek
-function fitStage(root,scale){
-  const fit=root.querySelector('.fit'),inner=root.querySelector('.fit-inner');
-  if(!fit||!inner) return;
-  const s=scale||1;
-  let lo=18,hi=Math.round(165*Math.max(s,1)),best=lo;
-  const ok=()=>inner.scrollHeight<=fit.clientHeight-40+1 && inner.scrollWidth<=fit.clientWidth+1;
-  for(let i=0;i<13;i++){const mid=(lo+hi)/2;inner.style.fontSize=mid+'px';if(ok()){best=mid;lo=mid;}else hi=mid;}
-  inner.style.fontSize=Math.floor(s<1?best*s:best)+'px';
-}
-
-function transitionMode(el,v){
-  const key=!v?'':v.blackout?'B':`${v.id||''}|${v.revealed||0}`,prev=el._key;
-  el._key=key;
-  if(prev===undefined||prev===key||!v||v.animate===false) return {mode:'none'};
-  if(prev==='B'||key==='B') return {mode:'fade'};
-  const [pid,pr]=prev.split('|'),[nid,nr]=key.split('|');
-  if(pid===nid) return {mode:+nr>+pr?'reveal':'soft'};
-  return {mode:'card',back:(v.overall||0)<(el._overall||0)};
-}
-function renderStage(el,v){
-  if(!el._c){
-    el.innerHTML='<div class="st-c"></div><div class="st-tc"></div><div class="cue-layer"></div>';
-    el._c=el.children[0];el._tc=el.children[1];el._q=el.children[2];
-  }
-  if(v){el.style.setProperty('--accent',v.accent||'#faf7f2');el.style.setProperty('--accent-fg',darkOn(v.accent||'#faf7f2')?'#0c0c0b':'#fff');}
-  const {mode,back}=transitionMode(el,v);
-  if(mode==='card'||mode==='fade'){
-    el.querySelectorAll('.st-out').forEach(n=>n.remove());
-    const out=el._c.cloneNode(true);out.className='st-c st-out '+(mode==='fade'?'out-fade':back?'out-down':'out-up');
-    el.insertBefore(out,el._c);setTimeout(()=>out.remove(),500);
-  }
-  // Rita inte om när inget ändrats – annars avbryts pågående animationer
-  const plain=stageHTML(v,'none');
-  if(mode==='none'&&plain===el._plain&&el._fs===(v&&v.fontScale)){el._v=v;updateCue(el);tickStage(el);return;}
-  el._plain=plain;el._fs=v&&v.fontScale;
-  el.classList.toggle('dir-back',!!back);
-  el._c.innerHTML=mode==='none'?plain:stageHTML(v,mode);
-  el._c.classList.toggle('soft-in',mode==='soft');
-  if(mode==='soft'){void el._c.offsetWidth;}
-  if(v&&!v.blackout) fitStage(el._c,v.fontScale);
-  el._v=v;el._overall=v?v.overall:0;
-  updateCue(el);tickStage(el);
-}
-function cueVisible(v){return v&&v.cue&&(!v.cue.ttl||Date.now()<v.cue.ts+v.cue.ttl*1000);}
-function updateCue(el){
-  const v=el._v,vis=cueVisible(v),key=vis?v.cue.ts+'|'+v.cue.text:0;
-  if(el._ck===key) return;el._ck=key;
-  el._q.innerHTML=vis?`<div class="cue">${esc(v.cue.text)}</div>`:'';
-}
-function tickCal(el,fps){
-  const c=el&&el.querySelector('[data-cal]');if(!c) return;
-  const now=Date.now(),f=FPS[fps]?fps:'25';c.textContent=framesToTC(clockFrames(f,now),FPS[f][0]);
-}
-function tcString(v){
-  if(!v||v.tcMode==='off') return '';
-  if(v.tcMode==='clock') return new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  if(v.tcMode==='camera'){const now=Date.now(),sy=resolveSync(v.tcSync,v.fps,now);return framesToTC(camFrames(sy,now),FPS[sy.fps][0],true);}
-  return fmtTime(timerMs(v.timer));
-}
-function tickStage(el){
-  const v=el._v;if(!v||!el._tc) return;
-  const str=tcString(v),rec=!!v.rec||(v.tcMode==='timer'&&v.timer&&v.timer.running),run=rec||v.tcMode==='clock'||v.tcMode==='camera',k=str+run+rec+!!v.rec;
-  if(el._tck!==k){el._tck=k;
-    el._tc.className='st-tc'+(run?' run':'')+(rec?' rec':'')+(str?'':' off');
-    el._tc.innerHTML=str?`<span class="dot"></span>${v.rec?'<span class="rec-l">REC</span>':''}`+[...str].map(c=>/\d/.test(c)?`<i>${c}</i>`:`<b>${c}</b>`).join(''):'';
-  }
-  updateCue(el);
-}
-
-/* =====================================================================
-   HOST DISPLAY
-   ===================================================================== */
-function initDisplay(){
-  document.title='Logsync – värdskärm';
-  document.body.className='mode-display';
-  document.body.innerHTML='<div class="stage" id="dStage"></div><div class="d-hint" id="dHint">Väntar på operatören…</div>';
-  const stage=$('#dStage'),hint=$('#dHint');
-  addEventListener('storage',e=>{if(e.key===LS_FONTS) applyFonts();if(e.key===LS_BRAND){loadBrand();refitStages();}});
-  if(CH) CH.addEventListener('message',e=>{const t=e.data&&e.data.type;if(t==='vh:fonts') applyFonts();if(t==='vh:brand'){loadBrand();refitStages();}});
-  let lastTs=0,gotVm=false,mirror=false;
-  const layout=()=>{
-    const W=innerWidth,H=innerHeight,s=Math.min(W/1920,H/1080),ox=(W-1920*s)/2,oy=(H-1080*s)/2;
-    stage.style.transform=mirror?`translate(${ox+1920*s}px,${oy}px) scale(${-s},${s})`:`translate(${ox}px,${oy}px) scale(${s})`;
-  };
-  const updHint=()=>{hint.textContent=!gotVm?'Väntar på operatören… (öppna från operatörsfönstret)':(document.fullscreenElement?'Dubbelklicka för att lämna helskärm':'Klicka för helskärm · dra fönstret till rätt skärm först');};
-  const apply=msg=>{
-    if(!msg||msg.type!=='vh:vm'||msg.ts<=lastTs) return;
-    lastTs=msg.ts;gotVm=true;mirror=!!msg.vm.mirror;
-    renderStage(stage,msg.vm);layout();updHint();
-  };
-  const up=msg=>{msg.id=uid();try{CH&&CH.postMessage(msg);}catch(e){}try{window.opener&&window.opener.postMessage(msg,'*');}catch(e){}};
-  if(CH) CH.addEventListener('message',e=>apply(e.data));
-  addEventListener('message',e=>apply(e.data));
-  addEventListener('storage',e=>{if(e.key===LS_VM&&e.newValue){try{apply(JSON.parse(e.newValue));}catch(x){}}});
-  try{apply(JSON.parse(localStorage.getItem(LS_VM)));}catch(e){}
-  up({type:'vh:hello'});
-  setInterval(()=>up({type:'vh:ping'}),2000);
-  setInterval(()=>tickStage(stage),250);
-  (function calLoop(){if(stage._v&&stage._v.calib) tickCal(stage,stage._v.fps);requestAnimationFrame(calLoop);})();
-  addEventListener('resize',layout);layout();updHint();
-  addEventListener('click',()=>{if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});});
-  addEventListener('dblclick',()=>{if(document.fullscreenElement) document.exitFullscreen();});
-  document.addEventListener('fullscreenchange',()=>{updHint();setTimeout(layout,50);});
-  addEventListener('keydown',e=>{if(e.key==='F11'||e.metaKey||e.ctrlKey) return;e.preventDefault();up({type:'vh:key',key:e.key,shift:e.shiftKey,code:e.code});});
-  // Göm muspekare + hint vid inaktivitet
-  let idleT;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500);};
-  addEventListener('mousemove',wake);wake();
-  // Håll skärmen vaken
-  let lock=null;const reqLock=async()=>{try{if('wakeLock' in navigator&&document.visibilityState==='visible') lock=await navigator.wakeLock.request('screen');}catch(e){}};
-  document.addEventListener('visibilitychange',reqLock);reqLock();
-}
-
-/* =====================================================================
-   OPERATOR
-   ===================================================================== */
-let data,live,settings,logs={},displayWin=null,lastPing=0,view='live',undoStack=[];
-const seenIds=new Set();
+let data,live,settings,logs={},view='live',undoStack=[];
 
 function read(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 
-function seedData(){const ep=clone(SEED);ep.id=uid();ep.sections.forEach(s=>{s.id=uid();s.cards.forEach(c=>c.id=uid());});return {episodes:[ep],activeEpisodeId:ep.id};}
-function emptyEpisode(){return {id:uid(),title:'Ny episod',guest:'',guestTitle:'',sections:[{id:uid(),title:'BLOCK 1',cards:[newCard('core','')]}]};}
+function seedData(){const ep=emptyEpisode();return {episodes:[ep],activeEpisodeId:ep.id};}
+function emptyEpisode(){return {id:uid(),title:'Ny episod',guest:'',guestTitle:'',sections:[{id:uid(),title:'Nytt segment',segment:1,block:1,place:'',cards:[]}]};}
 
 const activeEp=()=>data.episodes.find(e=>e.id===data.activeEpisodeId);
 const allCards=(ep=activeEp())=>ep?ep.sections.flatMap(s=>s.cards):[];
-const navCards=()=>allCards().filter(c=>!live.skipped[c.id]);
+const navCards=()=>orderedCards().filter(c=>c.kind!=='insert'&&!c.alternativeOf&&!live.skipped[c.id]);
 function findCard(id){if(!id) return null;for(const ep of data.episodes)for(const sec of ep.sections)for(const card of sec.cards) if(card.id===id) return {ep,sec,card};return null;}
 function maxReveal(c){
   if(c.kind==='moment') return c.list.length;
-  if(c.kind!=='script'&&c.followUp) return 1;
+  if(c.followUp) return 1;
   return 0;
 }
+function shortCardText(text){const t=String(text||'').replace(/^[A-ZÅÄÖÉ ]+(?:\s*\([^)]*\))?:\s*/, '').replace(/\*/g,'').replace(/\s+/g,' ').trim();return t.length>52?t.slice(0,53).replace(/\s+\S*$/,'')+'…':t;}
 function cardSummary(c){
+  if(c.type){const f=typeof data!=='undefined'&&data?findCard(c.id):null;const segment=f?.sec.segment||'';return `${segment}${c.subsegment?' '+c.subsegment:''} · ${c.type} · ${c.title||shortCardText(c.text)}${c.alternativeOf?' (alternativ)':''}`;}
   if(c.kind==='script') return (c.text||'').split('\n')[0]||'(tomt manus)';
   if(c.kind==='moment') return (c.text||'Moment')+(c.list.length?` – ${c.list.length} st`:'');
   return (c.text||'').replace(/\n/g,' ')||'(tom)';
@@ -848,11 +570,10 @@ function cardSummary(c){
 function load(){
   data=read(LS_DATA);
   if(!data||!Array.isArray(data.episodes)||!data.episodes.length) data=seedData();
-  settings={...DEFAULT_SETTINGS,...(read(LS_SETTINGS)||{})};
-  if(!/^#[0-9a-f]{6}$/i.test(settings.accent||'')) settings.accent=DEFAULT_SETTINGS.accent;
+  settings={...DEFAULT_SETTINGS,...(read(LS_SETTINGS)||{}),logTags:[...DEFAULT_SETTINGS.logTags]};
   if(!settings.publicUrl) settings.publicUrl=DEFAULT_SETTINGS.publicUrl;
   live={...clone(DEFAULT_LIVE),...(read(LS_LIVE)||{})};
-  live.cue=null;live.calib=false;
+  live.calib=false;
   if(!live.rec) live.rec=clone(DEFAULT_LIVE.rec);
   logs=read(LS_LOG)||{};
   if(!activeEp()) data.activeEpisodeId=data.episodes[0].id;
@@ -864,7 +585,7 @@ function load(){
 }
 function ensurePos(){
   const f=findCard(live.cardId);
-  if(!f||f.ep.id!==data.activeEpisodeId){const n=navCards()[0]||allCards()[0];live.cardId=n?n.id:null;live.reveal=0;}
+  if(!f||f.ep.id!==data.activeEpisodeId||f.card.kind==='insert'){const n=navCards()[0];live.cardId=n?n.id:null;live.reveal=0;}
   else live.reveal=Math.max(0,Math.min(live.reveal,maxReveal(f.card)));
   if(live.cardId) live.visited[live.cardId]=true;
 }
@@ -873,56 +594,18 @@ function ensurePos(){
 let saveT=null,bcT=null;
 function saveData(now){clearTimeout(saveT);const f=()=>{const ok=write(LS_DATA,data);flashSaved(ok);};now?f():saveT=setTimeout(f,250);}
 function saveLive(){write(LS_LIVE,live);}
-function saveSettings(){write(MODE==='phone'?'vh.phone.v1':LS_SETTINGS,settings);}
+function saveSettings(){write(MODE==='phone'?'lst.phone.v1':LS_SETTINGS,settings);}
 function flashSaved(ok){const el=$('#saveInd');if(!el) return;el.textContent=ok?'Sparat '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'⚠ Kunde inte spara';}
 
-function viewModel(){
-  const ep=activeEp(),S=settings,L=HOST_LABELS[S.hostLang]||HOST_LABELS.sv;
-  const base={L,accent:S.accent,fontScale:S.fontScale,mirror:S.mirror,showNext:S.showNext,tcMode:S.tcMode,animate:S.animations,showProgress:S.showProgress,
-    hostName:S.hostName,showMark:S.showMark,calib:!!live.calib,rec:!!(live.rec&&live.rec.on),tcSync:S.tcSync,fps:S.fps,blackout:live.blackout,showTitle:ep?ep.title.replace(/\s+S\d.*$/,''):'',cue:live.cue,timer:live.timer};
-  const f=findCard(live.cardId);
-  if(!f) return {...base,empty:true};
-  const {sec,card}=f;
-  const secNav=sec.cards.filter(c=>!live.skipped[c.id]);
-  const nav=navCards();
-  const i=secNav.indexOf(card), gi=nav.indexOf(card);
-  const all=allCards(),ci=all.indexOf(card);
-  const nextC=all.slice(ci+1).find(c=>!live.skipped[c.id]);
-  const nextSec=nextC?findCard(nextC.id).sec:null;
-  const showFU=card.followUp&&card.kind!=='script'&&live.reveal>=1;
-  return {...base,id:card.id,fontScale:S.fontScale*(card.scale||1),fuPreview:!showFU&&S.previewFollowUp&&card.kind!=='script'?card.followUp:'',kind:card.kind,section:sec.title,recurring:card.recurring,
-    pos:i>=0?`${i+1} / ${secNav.length}`:'',overall:nav.length?(Math.max(gi,0)+1)/nav.length:0,
-    text:card.text,followUp:showFU?card.followUp:'',hasFollowUp:!!card.followUp&&card.kind!=='script',
-    rules:card.rules,listLabel:card.listLabel,list:card.list||[],revealed:live.reveal,
-    info:live.showInfo?card.background:'',
-    next:nextC?cardSummary(nextC):'',nextSection:nextSec&&nextSec!==sec?nextSec.title:''};
-}
-let bcSeq=0;
-function broadcast(){
-  bcSeq=Math.max(bcSeq+1,Date.now());
-  const msg={type:'vh:vm',ts:bcSeq,vm:viewModel()};
-  try{CH&&CH.postMessage(msg);}catch(e){}
-  try{if(displayWin&&!displayWin.closed) displayWin.postMessage(msg,'*');}catch(e){}
-  write(LS_VM,msg);
-}
-function broadcastSoon(){clearTimeout(bcT);bcT=setTimeout(()=>{broadcast();renderPreview();},150);}
+function broadcast(){} // Synk/logg använder samma commit-flöde, ingen värdskärmskanal.
+function broadcastSoon(){clearTimeout(bcT);bcT=setTimeout(renderPreview,150);}
 
-function onUp(e){
-  const m=e.data;if(!m||typeof m.type!=='string'||!m.type.startsWith('vh:')||m.type==='vh:vm') return;
-  if(m.id){if(seenIds.has(m.id)) return;seenIds.add(m.id);if(seenIds.size>500) seenIds.clear();}
-  if(e.source&&e.source!==window&&typeof e.source.postMessage==='function') displayWin=e.source;
-  lastPing=Date.now();renderConn();
-  if(m.type==='vh:hello') broadcast();
-  if(m.type==='vh:key') handleKey(m.key,{shiftKey:m.shift,code:m.code});
-}
-
-/* ---- navigation ---- */
 function commit(){if(live.cardId) live.visited[live.cardId]=true;autoLog();saveLive();renderLive();broadcast();}
-function go(id,r){live.cardId=id;live.reveal=r||0;commit();}
+function go(id,r){if(findCard(id)?.card.kind==='insert')return;live.cardId=id;live.reveal=r||0;commit();}
 function steps(){const out=[];for(const c of navCards()) for(let r=0;r<=maxReveal(c);r++) out.push([c.id,r]);return out;}
 function stepIndex(st){return st.findIndex(([id,r])=>id===live.cardId&&r===live.reveal);}
 function neighbour(dir){
-  const all=allCards(),ci=all.findIndex(c=>c.id===live.cardId);
+  const all=navCards(),current=findCard(live.cardId)?.card,ci=all.findIndex(c=>c.id===(current?.alternativeOf||live.cardId));
   const list=dir>0?all.slice(ci+1):all.slice(0,Math.max(ci,0)).reverse();
   return list.find(c=>!live.skipped[c.id]);
 }
@@ -944,22 +627,7 @@ function toggleFollow(){
   if(!f.card.followUp) return;
   live.reveal=live.reveal?0:1;commit();
 }
-function cardSize(d){
-  const f=findCard(live.cardId);if(!f) return;
-  const c=f.card;c.scale=d?Math.round(Math.min(1.5,Math.max(0.4,(c.scale||1)+d*0.1))*10)/10:1;
-  saveData();commit();
-}
-function toggleBlackout(){live.blackout=!live.blackout;commit();}
-function toggleInfo(){live.showInfo=!live.showInfo;commit();}
-let cueT=null;
-function sendCue(text){
-  if(!text) return;
-  live.cue={text,ts:Date.now(),ttl:+settings.cueSeconds||0};
-  if(live.rec.on) addEntry({kind:'cue',text:'Till värden: '+text});
-  commit();
-  clearTimeout(cueT);if(live.cue.ttl) cueT=setTimeout(()=>{live.cue=null;commit();},live.cue.ttl*1000+50);
-}
-function clearCue(){clearTimeout(cueT);if(live.cue){live.cue=null;commit();}}
+
 function toggleTimer(){
   const t=live.timer;
   if(t.running){t.acc+=Date.now()-t.startedAt;t.running=false;}else{t.startedAt=Date.now();t.running=true;}
@@ -968,7 +636,7 @@ function toggleTimer(){
 function resetTimer(){live.timer={running:false,startedAt:0,acc:0};commit();}
 
 function handleKey(k,e={}){
-  if(e.shiftKey&&/^Digit[1-9]$/.test(e.code||'')){logTag(+e.code.slice(5)-1);return true;}
+  if(e.shiftKey&&/^Digit[1-4]$/.test(e.code||'')){logTag(+e.code.slice(5)-1);return true;}
   switch(k){
     case 'r':case 'R':toggleRec();break;
     case 'c':case 'C':{const n=$('#noteInput');if(n){setView('live');n.focus();}break;}
@@ -978,17 +646,10 @@ function handleKey(k,e={}){
     case 'ArrowUp':prevCard();break;
     case 'Home':{const n=navCards()[0];if(n) go(n.id,0);break;}
     case 'End':{const n=navCards().slice(-1)[0];if(n) go(n.id,0);break;}
-    case 'b':case 'B':case '.':toggleBlackout();break;
     case 'f':case 'F':toggleFollow();break;
-    case 'i':case 'I':toggleInfo();break;
-    case 'n':case 'N':settings.showNext=!settings.showNext;saveSettings();commit();break;
     case 't':case 'T':toggleTimer();break;
-    case 'Escape':case '0':clearCue();break;
-    case '-':cardSize(-1);break;
-    case '+':case '=':cardSize(1);break;
     default:
-      if(/^[1-9]$/.test(k)) sendCue(settings.cues[+k-1]);
-      else return false;
+      return false;
   }
   return true;
 }
@@ -1009,9 +670,11 @@ function setSync(sync){
 }
 function stopRec(msg){if(live.rec&&live.rec.on){toggleRec();if(msg) toast(msg);}}
 function addEntry(o,ctx){
-  const ms=ctx&&ctx.ms||Date.now(),cid=ctx?ctx.cardId:live.cardId,f=findCard(cid);
-  const e={id:uid(),ms,tc:tcAt(ms),clip:live.rec.on?live.rec.clip:0,rec:!!live.rec.on,kind:o.kind,tag:o.tag||'',text:o.text||'',note:'',
-    cardId:f?f.card.id:null,card:f?cardSummary(f.card):'',section:f?f.sec.title:'',reveal:ctx?ctx.reveal:live.reveal};
+  const ms=ctx?.ms??Date.now(),cid=ctx?ctx.cardId:live.cardId,f=findCard(cid);
+  if(f?.card.kind==='insert')return null;
+  const e={id:uid(),ms,tc:tcAt(ms),clip:ctx?.clip??(live.rec.on?live.rec.clip:0),rec:ctx?.rec??!!live.rec.on,kind:o.kind,tag:o.tag||'',text:o.text||'',note:'',
+    cardId:f?f.card.id:null,card:f?cardSummary(f.card):'',section:f?f.sec.title:'',segment:ctx?.segment??f?.sec.segment??null,block:ctx?.block??(f?blockOf(f.card,f.sec):null),take:ctx?.take??takeFor(cid),type:f?.card.type||KINDS[f?.card.kind]||'',alternativeOf:f?.card.alternativeOf||null,reveal:ctx?ctx.reveal:live.reveal};
+  if(e.rec){const clip=epLog().clips.find(c=>c.n===e.clip);if(clip)e.tc=tcWith(clipSync(clip),ms);}
   epLog().entries.push(e);saveLog();renderLog();return e;
 }
 // Loggar automatiskt varje fråga (och följdfråga/alternativ) som visas under REC
@@ -1037,7 +700,12 @@ function toggleRec(){
   }
   saveLog();commit();
 }
-function logTag(i){const t=settings.logTags[i];if(!t) return;addEntry({kind:'tag',tag:t});flashLog();}
+function logTag(i){
+  const t=settings.logTags[i],id=live.cardId,L=epLog();if(!t||!id)return;
+  if(t==='Omtag'){L.takes=L.takes||{};L.takes[id]=takeFor(id)+1;}
+  if(t==='Bra tagning'){L.selected=L.selected||{};L.selected[id]=takeFor(id);}
+  addEntry({kind:'tag',tag:t});saveLog();renderPreview();renderLog();flashLog();
+}
 function flashLog(){const r=$('#lgList .lg-row');if(r){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');}}
 let noteCtx=null;
 function entryLabel(e){
@@ -1055,9 +723,9 @@ function renderLog(){
   list.innerHTML=L.entries.slice().reverse().slice(0,400).map(e=>{
     const ed=e.kind==='tag'||e.kind==='note';
     return `<div class="lg-row k-${e.kind}${e.rec?'':' norec'}"><span class="lg-rtc">${esc(e.tc)}</span><span class="lg-clip">${e.rec?'K'+e.clip:'–'}</span>
-      <span class="lg-body">${entryLabel(e)}${ed?`<span class="lg-text" contenteditable="true" spellcheck="false" data-id="${e.id}" data-ph="${e.kind==='tag'?'+ notering':''}">${esc(e.kind==='note'?e.text:e.note)}</span>`:''}${e.kind!=='card'&&e.card?`<span class="lg-q">${esc(e.card)}</span>`:''}</span>
+      <span class="lg-body"><b class="take-label">${e.segment??"–"}·T${e.take||1} · Block ${e.block??"–"}${selectedTake(e.cardId,e.take||1)?" ★":""}${isSlask(e.cardId,e.take||1)?" · Slask":""}</b> ${entryLabel(e)}${ed?`<span class="lg-text" contenteditable="true" spellcheck="false" data-id="${e.id}" data-ph="${e.kind==='tag'?'+ notering':''}">${esc(e.kind==='note'?e.text:e.note)}</span>`:''}${e.kind!=='card'&&e.card?`<span class="lg-q">${esc(e.card)}</span>`:''}</span>
       <button class="ghost lg-del" data-a="log-del" data-id="${e.id}" title="Ta bort">✕</button></div>`;}).join('')
-    ||'<div class="lg-empty">Ingen logg ännu. Tryck <b>REC</b> (R) när kameran rullar och logga med knapparna ovan eller fritext (C). Varje fråga du stegar till loggas automatiskt.</div>';
+    ||'<div class="lg-empty">Ingen logg ännu. Tryck <b>REC</b> (R) när kameran rullar och logga med knapparna ovan eller fritext (C). Varje kort du stegar till loggas automatiskt.</div>';
   if(editing){const t=list.querySelector(`.lg-text[data-id="${editing}"]`);if(t){t.focus();const r=document.createRange();r.selectNodeContents(t);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}}
   renderRecState();
 }
@@ -1153,9 +821,8 @@ async function collectTC(video,fps,need,o={}){
 function applySyncFrames(t,F,fps,method,quiet){
   if(MODE==='phone') return phoneSendResult(t,F,fps,method);
   const day=FPS[fps][0]*86400,first=!settings.tcSync;settings.fps=fps;
-  if(first&&settings.tcMode==='timer') settings.tcMode='camera';
   setSync({t0:t,baseFrames:((F%day)+day)%day,fps,method,at:Date.now()});
-  if(!quiet) toast('Tidskoden är synkad'+(first?' – värdskärmen visar nu kamerans tidskod':''));
+  if(!quiet) toast('Tidskoden är synkad');
 }
 // Räknar om tidskoderna för ett klipp (rader loggade innan synken blev klar)
 function retimeClip(n){
@@ -1255,7 +922,7 @@ async function calibrate(){
   if(ocrRun){ocrRun.stop=true;}
   const fps=$('#syFps').value,run=ocrRun={stop:false};
   if(MODE==='phone') phoneSendMsg({type:'calib-start',fps});else{live.calib=true;commit();if($('#syCal')) $('#syCal').hidden=false;}
-  syStatus('Rikta kameran mot värdskärmen eller den stora tidskoden nedan …');
+  syStatus('Rikta kameran mot den stora tidskoden nedan …');
   let r=null;try{r=await collectTC(v,fps,6,{run,status:syStatus,timeout:40000,calib:true,roi:null});}catch(e){syStatus('Textigenkänningen kunde inte laddas.');}
   if(MODE==='phone') phoneSendMsg({type:'calib-end'});else{live.calib=false;commit();if($('#syCal')) $('#syCal').hidden=true;}if(ocrRun===run) ocrRun=null;
   if(!r){if(!run.stop) syStatus('Kunde inte mäta. Försök igen, eller behåll standardvärdet.');return;}
@@ -1331,7 +998,7 @@ function openSync(opts={}){
       </div>
       <div class="row" id="syEnter" hidden style="margin-top:8px"><label style="flex:1">Tidskoden i bilden<input id="syTc" placeholder="10:32:18:12" autocomplete="off"></label><button class="primary" data-a="sy-apply-cam" style="align-self:flex-end">Synka</button></div>
       <details class="sy-adv"><summary>Precision · kamerafördröjning <b id="syLat"></b></summary>
-        <p class="hint">Webbkamera och kamerans skärm visar bilden några rutor sent. Mät fördröjningen en gång per kamera: tryck Mät och rikta kameran mot värdskärmen (eller den stora tidskoden som visas här).</p>
+        <p class="hint">Webbkamera och kamerans skärm visar bilden några rutor sent. Mät fördröjningen en gång per kamera: tryck Mät och rikta kameran mot den stora tidskoden i synkfönstret.</p>
         <div class="row"><button data-a="sy-calib">Mät fördröjning</button><label>Eller ange (ms)<input id="syLatIn" type="number" min="-2000" max="2000" value="${settings.camLatency}" style="width:100px"></label></div>
         <div class="sy-cal" id="syCal" hidden><div data-cal></div></div>
       </details>
@@ -1350,7 +1017,7 @@ function openSync(opts={}){
           <div class="row"><button data-a="ph-req">Be mobilen synka nu</button><button data-a="ph-new" class="ghost" title="Ny QR-kod; gamla mobilsidor kopplas bort">Ny parning</button></div>
         </div>
       </div>
-      <div class="sy-cal" id="phCal" hidden><div data-cal></div><span>Kalibrering: rikta mobilen hit eller mot värdskärmen</span></div>
+      <div class="sy-cal" id="phCal" hidden><div data-cal></div><span>Kalibrering: rikta mobilen mot den stora tidskoden här</span></div>
       <p class="hint">Mobilen och datorn pratar via den publika tjänsten ntfy.sh i en slumpad, privat kanal. Bara synkkoden skickas. Tjänsten tillåter 250 meddelanden per dygn och nätverk, vilket räcker till ungefär 60 synkar. Går det inte fram skriver du in mobilens kod här.</p>
     </div>
     <div data-pane="tod" hidden>
@@ -1388,8 +1055,8 @@ function syncAction(a,el){
 /* ---- synk via mobil (QR) ---- */
 // Mobilen räknar själv ut skillnaden mellan kamerans tidskod och klockan (båda enheterna har internettid)
 // och skickar den som en kort kod. Koden är giltig oavsett när den kommer fram.
-// Relätjänsten kan bytas mot en egen ntfy-server: localStorage.setItem('vh.relay','https://…')
-const RELAY=(()=>{try{return localStorage.getItem('vh.relay')||'';}catch(e){return '';}})()||'https://ntfy.sh',B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',DAY=86400000,QR_SRC='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+// Relätjänsten kan bytas mot en egen ntfy-server: localStorage.setItem('lst.relay','https://…')
+const RELAY=(()=>{try{return localStorage.getItem('lst.relay')||'';}catch(e){return '';}})()||'https://ntfy.sh',B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',DAY=86400000,QR_SRC='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
 let relayES=null,lastPhone=0;const relaySeen=new Set();
 // Koden bär skillnaden (ms) mellan kamerans tidskod och klockan, modulo ett tidskodsdygn.
 // Ett tidskodsdygn är nom*86400 rutor, vilket vid 23.976/29.97/59.94 är längre än 24 timmar.
@@ -1410,7 +1077,7 @@ function relayListen(sess,onMsg){
   clearTimeout(relayListen.t);if(relayES) relayES.close();relayES=null;if(!sess) return;
   let delay=3000;
   const connect=()=>{
-    const es=relayES=new EventSource(`${RELAY}/vardskarm-${sess}/sse?since=20s`); // since: hämta ikapp efter avbrott, dubbletter filtreras
+    const es=relayES=new EventSource(`${RELAY}/lstape-${sess}/sse?since=20s`); // since: hämta ikapp efter avbrott, dubbletter filtreras
     es.onopen=()=>{delay=3000;};
     es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event&&m.event!=='message') return;const p=JSON.parse(m.message);if(!p||relaySeen.has(p.id)) return;relaySeen.add(p.id);onMsg(p);}catch(x){}};
     // Egen återanslutning med växande paus, så att ett trasigt nät inte äter upp tjänstens kvot
@@ -1423,7 +1090,7 @@ let relayErr='';
 async function relaySend(sess,obj){
   if(!sess) return false;obj.id=uid();
   try{
-    const r=await fetch(`${RELAY}/vardskarm-${sess}`,{method:'POST',body:JSON.stringify(obj)});
+    const r=await fetch(`${RELAY}/lstape-${sess}`,{method:'POST',body:JSON.stringify(obj)});
     if(r.ok){relayErr='';return true;}
     relayErr=r.status===429?'Relätjänsten tar inte emot fler meddelanden just nu (dagsgränsen är nådd).':`Relätjänsten svarade med fel ${r.status}.`;
   }catch(e){relayErr='Ingen kontakt med relätjänsten – kontrollera internet.';}
@@ -1434,7 +1101,8 @@ async function relaySend(sess,obj){
 const phoneOnline=()=>Date.now()-lastPhone<12*3600000;
 let phoneWaitT=null;
 function phoneUrl(){
-  const base=/^https?:/.test(location.protocol)?location.href.split('#')[0]:(settings.publicUrl||'').trim();
+  const local=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const base=!local&&/^https?:/.test(location.protocol)?location.href.split('#')[0]:(settings.publicUrl||'').trim();
   return base?`${base.split('#')[0]}#phone&s=${settings.phoneSession}&f=${encodeURIComponent((settings.tcSync&&settings.tcSync.fps)||settings.fps)}`:'';
 }
 function ensurePhoneSession(){if(!settings.phoneSession){settings.phoneSession=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>B32[b%32]).join('').toLowerCase();saveSettings();}relayListen(settings.phoneSession,onPhoneMsg);}
@@ -1467,6 +1135,7 @@ function phoneRequest(){
 function renderPhoneConn(){const pc=$('#phConnL');if(pc&&!/Väntar|läser av|✓/.test(pc.textContent)) pc.innerHTML=lastPhone?`<span class="ok-t">● Mobilen är parad</span> <span class="muted">(hördes senast ${new Date(lastPhone).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})})</span>`:'<span class="muted">Ingen mobil ansluten ännu</span>';}
 async function renderPhonePane(){
   ensurePhoneSession();renderPhoneConn();
+  if(!$('#mobileUrl')){const pane=$('[data-pane=phone]');if(pane){pane.insertAdjacentHTML('beforeend',`<label style="margin-top:12px;display:block">Mobilens HTTPS-adress <input id="mobileUrl" value="${esc(settings.publicUrl)}"></label><p class="hint">Vid lokal körning behöver mobilen en publicerad HTTPS-version av Tape. Standardadressen är ännu inte publicerad. Tills dess kan du synka via datorns kamera eller manuellt.</p>`);$('#mobileUrl').onchange=e=>{settings.publicUrl=e.target.value.trim();saveSettings();renderPhonePane();};}}
   const box=$('#phQr'),url=phoneUrl();if(!box) return;
   if(!url){box.innerHTML=`<div class="ph-nourl"><b>Appen behöver en webbadress</b><p>Mobilen kan inte öppna en fil på datorn. Publicera index.html på en https-adress (t.ex. GitHub Pages) och öppna appen därifrån, eller ange adressen här:</p><input id="phUrl" placeholder="https://…/index.html" value="${esc(settings.publicUrl)}"></div>`;
     $('#phUrl').addEventListener('change',e=>{settings.publicUrl=e.target.value.trim();saveSettings();renderPhonePane();});return;}
@@ -1499,7 +1168,7 @@ function phoneSendResult(t,F,fps,method){
 function initPhone(){
   document.title='Tidskodssynk';document.body.className='mode-phone';
   const q=new URLSearchParams(location.hash.slice(1).replace(/^phone&?/,''));phSess=q.get('s');
-  settings={...DEFAULT_SETTINGS,...(read('vh.phone.v1')||{})};if(FPS[q.get('f')]) settings.fps=q.get('f');
+  settings={...DEFAULT_SETTINGS,...(read('lst.phone.v1')||{})};if(FPS[q.get('f')]) settings.fps=q.get('f');
   document.body.innerHTML=`<div class="ph">
     <header class="ph-h"><b>Tidskodssynk</b><span id="phConn" class="muted">${phSess?'Ansluter …':'Öppna via QR-koden på datorn'}</span></header>
     <div class="row"><select id="syFps" style="width:auto">${Object.keys(FPS).map(f=>`<option ${f===settings.fps?'selected':''}>${f}</option>`).join('')}</select><select id="syDev" style="flex:1"></select></div>
@@ -1511,7 +1180,7 @@ function initPhone(){
     <div id="phRes" class="ph-res"></div>
     <label class="cb ph-auto"><input type="checkbox" id="phAuto" checked> Synka automatiskt när datorn trycker REC</label>
     <details class="sy-adv"><summary>Precision · fördröjning <b id="syLat"></b></summary>
-      <p class="hint">Mät en gång: tryck Kalibrera och rikta mobilen mot värdskärmen eller datorns skärm. Det mäter både kamerans fördröjning och skillnaden mellan mobilens och datorns klocka.</p>
+      <p class="hint">Mät en gång: tryck Kalibrera och rikta mobilen mot datorns synkfönster. Det mäter både kamerans fördröjning och skillnaden mellan mobilens och datorns klocka.</p>
       <button data-a="sy-calib">Kalibrera mot datorn</button></details>
   </div><div id="toast"></div>`;
   document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el) syncAction(el.dataset.a,el);});
@@ -1536,118 +1205,72 @@ function initPhone(){
 /* ---- export av logg ---- */
 const md=s=>String(s||'').replace(/\|/g,'\\|').replace(/\n/g,' ');
 function entryText(e){return e.kind==='tag'?e.tag+(e.note?' – '+e.note:''):e.text;}
-function buildMarkdown(targetLen){
-  const ep=activeEp(),L=epLog(),S=settings,E=L.entries.slice().sort((a,b)=>a.ms-b.ms);
-  const NEAR=20000; // taggar inom 20 s efter ett frågebyte flaggas
-  // Frågenummer F1…Fn i manusordning – används som korta ID:n överallt
-  const num={};let n=0;ep.sections.forEach(s=>s.cards.forEach(c=>num[c.id]='F'+(++n)));
-  const fid=id=>num[id]||'F?';
-  const clipOf=e=>L.clips.find(c=>c.n===e.clip);
-  const rel=e=>{const c=e.rec&&clipOf(e);return c?`K${c.n} +${fmtDur(e.ms-c.startMs)}`:'–';};
-  const segs={},notes={},loose=[],near={};let open=null,prevSw=null;
-  for(const e of E){
-    if(e.kind==='card'){if(open){open.out=e;}
-      // snabba förbipasseringar (<3 s) räknas inte som byte – behåll frågan innan dess
-      const from=open?(prevSw&&e.ms-open.inE.ms<3000?prevSw.from:open.cardId):null;prevSw=from?{from,ms:e.ms,clip:e.clip}:null;open={cardId:e.cardId,inE:e,out:null};(segs[e.cardId]=segs[e.cardId]||[]).push(open);}
-    else if(e.kind==='stop'){if(open){open.out=e;open=null;}prevSw=null;}
-    else if(['tag','note','cue','reveal'].includes(e.kind)){
-      if((e.kind==='tag'||e.kind==='note')&&prevSw&&prevSw.clip===e.clip&&e.ms-prevSw.ms<NEAR&&prevSw.from!==e.cardId)
-        near[e.id]=`⚠ ${Math.round((e.ms-prevSw.ms)/1000)} s efter byte från ${fid(prevSw.from)} – kan gälla ${fid(prevSw.from)}`;
-      if(e.cardId&&num[e.cardId]) (notes[e.cardId]=notes[e.cardId]||[]).push(e);else loose.push(e);}
-  }
-  const sy=S.tcSync,out=[];
-  out.push(`# Grovklippsunderlag – ${ep.title}`,'');
-  out.push(`- **Gäst:** ${ep.guest}${ep.guestTitle?', '+ep.guestTitle:''}`);
-  if(E.length) out.push(`- **Inspelningsdag:** ${new Date(E[0].ms).toLocaleDateString('sv-SE')}`);
-  out.push(`- **Tidskod:** ${sy?`kamerans tidskod, ${sy.fps} fps (synkad ${new Date(sy.at).toLocaleString('sv-SE')} via ${sy.method}; noggrannhet ungefär ±0,2 s)`:`datorns klocka, ${S.fps} fps – INTE synkad mot kameran`}`);
-  if(targetLen) out.push(`- **Mållängd:** ${targetLen}`);
-  if(L.clips.length){
-    out.push('','### Klipp (REC)','','| Klipp | Start-TC | Slut-TC | Längd | Relativ tid |','|---|---|---|---|---|');
-    L.clips.forEach(c=>out.push(`| K${c.n} | ${c.startTc} | ${c.endTc||'pågår'} | ${c.endMs?fmtDur(c.endMs-c.startMs):''} | K${c.n} +0:00 = ${c.startTc} |`));
-    out.push('','Relativ tid ("K1 +3:20") räknas från när jag tryckte REC i appen. Kamerafilen kan ha startat några sekunder tidigare eller senare – använd absolut tidskod i första hand och relativ tid som reserv.');
-  }
-  const tagList=S.logTags.map(t=>'"'+t+'"').join(', ');
-  const MC=[['Bra svar','Grön'],['Bra tagning','Grön'],['Citat','Lila'],['Skratt','Gul'],['Omtag','Orange'],['Tappade tråden','Orange'],['Strul','Röd'],['Klipp bort','Röd'],['Kommentar','Vit'],['Följdfråga/alternativ visat','Cyan']];
-  const guest=(ep.guest||ep.title||'Gäst').trim();const TR=L.transcript&&L.transcript.turns&&L.transcript.turns.length?L.transcript:null;
-  const secNames=ep.sections.map(s=>s.title.trim()).filter(Boolean);
-  out.push('','## Instruktion','',
-`Du är en erfaren klippare och hjälper mig från transkript till ett grovklipp i Premiere. Du får (1) det här underlaget: manus i ordning (F1, F2 …), min livelogg med kamerans tidskod och samma logg som JSON längst ned, och (2) ${TR?'transkriptet längre ned, där min logg redan är inflätad på rätt tidskod':'ett transkript från Premiere. Det har ofta tid från 00:00 och talare som "Speaker 1, 2 …"'}.
-
-**Grundregler**
-- **Transkriptet är facit** för var frågor och svar börjar och slutar. Loggen visar vad som stod på **värdens skärm**. Värden ber ofta om att få nästa fråga visad innan gästen pratat klart, så frågor visas ofta 10–60 s innan de ställs.
-- **Loggen bidrar med omdömen.** Taggarna (${tagList}) loggades 2–10 s efter det de syftar på. Taggar märkta ⚠ kom strax efter ett frågebyte och gäller troligen föregående fråga. Flytta varje tagg till det svar den faktiskt hör till.
-${TR?'- **Talarna i transkriptet stämmer.** Värd och gäst har varsin mygga och transkriberades var för sig.':'- **Talarnamnen i transkriptet går inte att lita på.** Avgör vem som pratar utifrån innehållet.'}
-- **Hitta inte på** repliker eller tidskoder. Det du inte kan avgöra flaggar du.
-
-${TR?'**Steg 1 – Synk behövs inte.** Transkriptet har kamerans tidskod, läst direkt ur kamerafilen, precis som loggen. Gå vidare till steg 2.':'**Steg 1 – Synka.**'} ${TR?'':'Räkna ut förskjutningen mellan transkriptets tid och kamerans tidskod. Bästa ankarpunkter: "Visat"-rader (följdfrågor och alternativ som värden läser upp direkt), omtag av en fråga och ett eventuellt slate vid REC. Använd minst två ankarpunkter och redovisa dem i en tabell: Logg | Händelse | Transkript | Förskjutning. Kameran kan ha rullat genom flera REC-klipp i appen. Kontrollera om transkriptet är en sammanhängande fil.'}
-
-**Steg 2 – Frågekarta.** Gör en tabell över allt som faktiskt ställdes, i transkriptets ordning: F-nr | Fråga | IN | OUT | Längd | Bin | Notering. Ange omtag och följdfrågor som F7b osv. Lista frågor som inte ställdes eller inte fick svar. Ange troliga felhörningar i transkriptet (namn, facktermer) i en egen lista.
-
-**Steg 3 – Taggar.** Gör en tabell: Logg-TC | Tagg | Loggad på | Transkript-tid | Gäller egentligen.
-
-**Steg 4 – Grovklipp v1.** Gör en tabell i manusordning: Nr | F | Innehåll | IN | OUT | Längd | Kamera-TC IN | Motivering. Ange IN och OUT ${TR?'i kamerans tidskod (HH:MM:SS:FF)':'i transkriptets tid på tiondels sekund'}, med cirka 0,25 s marginal. Märk en kortare version${targetLen?` runt ${targetLen}`:''} med ✓. Ange total längd för båda versionerna. Lista sedan de starkaste citaten med tidskod och allt du är osäker på.
-
-**Steg 5 – Premiere-struktur.** Bygg upp projektet så här, antingen direkt i Premiere om du har verktyg för det eller som en FCP-XML att importera:
-- **Bins:** \`${guest}\` > ${secNames.map(n=>'`'+n+'`').join(', ')} och \`Slask\`. Varje använd fråga eller tagning blir ett subclip i sin sektions bin. Pauser, strul, crew-prat och kasserade tagningar läggs i Slask.
-- **Sekvens:** \`${guest} – Roughcut v1\` med grovklippet från steg 4 utan Slask. Gör en sekvens till för den korta versionen.
-- **Markers** i sekvensen, en per tagg, med taggen som namn och min notering som kommentar. Färger: ${MC.map(([t,c])=>t+' = '+c).join(', ')}, övriga taggar = Blå. Lägg dessutom en vit marker vid varje frågas början med F-numret.
-
-**Steg 6 – Feedback.** Stanna och vänta på min feedback. Varje ändring ger en ny version (v2, v3 …). Redovisa kort vad som ändrats (rad, IN/OUT, längd) och uppdatera sekvensen och markers på samma sätt.`,'');
-  if((L.notes||'').trim()) out.push('## Inspelningsnoteringar (gäller den här inspelningen)','',L.notes.trim(),'');
-  out.push('## Manus med logg (manusordning)','');
-  for(const s of ep.sections){
-    out.push(`### ${s.title}`,'');
-    for(const c of s.cards){
-      out.push(`**${fid(c.id)}. ${cardSummary(c)}** _(${KINDS[c.kind]})_`);
-      if(c.followUp&&c.kind!=='script') out.push(`Följdfråga: ${c.followUp}`);
-      if(c.kind==='moment'&&c.list.length) out.push(`Alternativ: ${c.list.join(', ')}`);
-      if(c.kind==='script') out.push('Manus: '+c.text.replace(/\n/g,' / '));
-      const sg=(segs[c.id]||[]).filter(g=>!g.out||g.out.kind==='stop'||g.out.ms-g.inE.ms>=3000); // hoppa över snabba förbipasseringar
-      if(!sg.length) out.push('- _Ingen loggad tid – troligen inte ställd under REC_');
-      sg.forEach(g=>out.push(`- På skärm \`${g.inE.tc}\` → \`${g.out?g.out.tc:'…'}\` (${rel(g.inE)}${g.out?', '+fmtDur(g.out.ms-g.inE.ms):''})`));
-      (notes[c.id]||[]).forEach(e=>out.push(`- \`${e.tc}\` (${rel(e)}) ${e.kind==='tag'?`**${e.tag}**${e.note?' – '+e.note:''}`:e.kind==='note'?'Kommentar: '+e.text:e.text}${near[e.id]?' '+near[e.id]:''}`));
-      out.push('');
+// Gränserna är operatörens markeringar. Transkriptet avgör exakta klippunkter.
+function takeRanges(L=epLog()){
+  const ranges=[];
+  for(const clip of L.clips){
+    let open=null;
+    for(const e of L.entries.filter(e=>e.rec&&e.clip===clip.n).sort((a,b)=>a.ms-b.ms)){
+      if(e.kind==='card'||(e.kind==='tag'&&e.tag==='Omtag')){
+        if(open){open.out=e.tc;open.outMs=e.ms;}
+        open={cardId:e.cardId,segment:e.segment,block:e.block,take:e.take||1,clip:clip.n,in:e.tc,inMs:e.ms,out:null,outMs:null};ranges.push(open);
+      }else if(e.kind==='stop'&&open){open.out=e.tc;open.outMs=e.ms;open=null;}
     }
+    if(open&&clip.endMs!=null){open.out=clip.endTc;open.outMs=clip.endMs;}
   }
-  if(loose.length){out.push('## Övriga anteckningar','');loose.forEach(e=>out.push(`- \`${e.tc}\` ${entryText(e)}`));out.push('');}
+  return ranges.map(r=>({...r,bin:takeBin(r.cardId,r.take),selected:selectedTake(r.cardId,r.take)}));
+}
+function buildMarkdown(targetLen){
+  const ep=activeEp(),L=epLog(),E=[...L.entries].sort((a,b)=>a.ms-b.ms),ranges=takeRanges(),TR=L.transcript?.turns?.length?L.transcript:null;
+  const sections=programSections(ep),known=new Set(allCards().map(c=>c.id)),ref=e=>`${e.segment??'–'}·T${e.take||1}`,star=(id,t)=>selectedTake(id,t)?'★ ':'';
+  const rel=e=>{const c=e.rec&&L.clips.find(c=>c.n===e.clip);return c?`K${c.n} +${fmtDur(e.ms-c.startMs)}`:'–';};
+  const event=e=>e.kind==='tag'?e.tag+(e.note?' – '+e.note:''):e.kind==='note'?'Kommentar: '+e.text:e.text;
+  const out=[`# Grovklippsunderlag – ${ep.title}`,'',`- **Tidskod:** ${settings.tcSync?'kamerans tidskod':'datorns klocka – INTE synkad mot kameran'}, ${settings.fps} fps`, '- **Ordning i underlaget:** programordning. Inspelningsblock: 1 → 2 → 3 → 4.'];
+  if(targetLen)out.push(`- **Mållängd:** ${targetLen}`);
+  out.push('','## Instruktion till Claude','',
+    'Du hjälper till att klippa ett program inspelat i delar. Manuset består av segment 1–8. Varje kort är en replik eller taltur, med typ, inspelningsblock och tagning. Alternativ hör till samma huvudkort och är valbara versioner.',
+    '', '**Steg 1 – Kontrollera synk.** '+(TR?'Transkriptet har kamerans tidskod. Synk behövs inte om kamerafilens och loggens tidskod överensstämmer; kontrollera filernas starttider.':'Synka transkriptet mot kamerans tidskod med minst två tydliga repliker eller omtag. Redovisa ankarpunkterna och förskjutningen per fil.'),
+    '', '**Steg 2 – Tagningar.** Gör en tabell per segment i programordning: kort/typ, block, tagning, IN, OUT, vald (★), alternativ, följdfrågor och kommentarer. Omtag börjar en ny tagning för kortet. ★ är operatörens val av tagning, inte ett automatiskt kvalitetsomdöme. Kontrollera start och slut mot transkriptet. Operatörens kortbyte kan ske före eller efter den faktiska repliken. IN/OUT nedan är logggränser, inte färdiga klippunkter. Rader utanför REC är anteckningar, inte inspelat material.',
+    '', '**Steg 3 – Grovklipp.** Bygg i programordning 1–8, oavsett inspelningsordning. Föreslå val bland tagningarna med ★ som utgångspunkt. Bevara alternativ och oskriptade följdfrågor som separata val. Inslag markerade ▶️ läggs in i efterhand på sin plats. Hitta inte på innehåll eller tidskoder; flagga saknat material och osäkerheter. Transkriptet är facit för replikerna. Taggar kan vara loggade några sekunder efter det de avser.',
+    '', '**Steg 4 – Premiere-struktur.** Skapa en bin per segment: '+sections.map(s=>'`'+(s.segment?s.segment+' ':'')+s.title+'`').join(', ')+', samt `Slask`. Namnge subclips med segment, kort/typ och tagning, exempelvis 3·T2. Alla tagningar märkta Slask ska till binen Slask och uteslutas ur grovklippet, även om de också har ★. Alternativ tagning markerar ett valbart alternativ. Övriga tagningar går till sin segmentbin. Skapa en sekvens i programordning och markörer med taggar och kommentarer.',
+    '', '**Steg 5 – Granskning.** Redovisa IN/OUT, längd och skäl för varje val. Vänta på feedback innan nästa version.');
+  if(L.clips.length){out.push('','### Klipp (REC)','','| Klipp | Start-TC | Slut-TC | Längd | Relativ tid |','|---|---|---|---|---|');L.clips.forEach(c=>out.push(`| K${c.n} | ${c.startTc} | ${c.endTc||'pågår'} | ${c.endMs!=null?fmtDur(c.endMs-c.startMs):''} | K${c.n} +0:00 = ${c.startTc} |`));}
+  if((L.notes||'').trim())out.push('','## Inspelningsnoteringar','',L.notes.trim());
+  out.push('','## Manus med logg (programordning)','');
+  for(const s of sections){
+    out.push(`### ${s.segment||''} ${s.title}`,'',`Plats: ${s.place||'–'} · Standardblock: ${s.block||1}`,'','| Kort / typ | Block | Tagning | IN | OUT | Vald | Bin | Alternativ / följdfrågor / kommentarer |','|---|---|---|---|---|---|---|---|');
+    for(const c of s.cards){
+      if(c.kind==='insert'){out.push(`| ${md(c.text)} | – | – | – | – | – | – | läggs in i efterhand |`);continue;}
+      const entries=E.filter(e=>e.cardId===c.id),rs=ranges.filter(r=>r.cardId===c.id);
+      const details=t=>[c.alternativeOf?'Alternativ till '+cardSummary(s.cards.find(x=>x.id===c.alternativeOf)||{text:'borttaget huvudkort'}):'',c.type==='Följdfråga'?'Följdfråga utan exakt manus':'',c.followUp?'Följdfråga: '+c.followUp:'',c.background,...entries.filter(e=>(t==null||e.take===t)&&['tag','note','reveal'].includes(e.kind)).map(e=>`${e.tc} (${e.rec?'K'+e.clip:'utanför REC'}) ${ref(e)} ${event(e)}`)].filter(Boolean).join(' / ');
+      if(rs.length)rs.forEach(r=>out.push(`| ${md(cardSummary(c))} | ${r.block??blockOf(c,s)} | ${s.segment||'–'}·T${r.take} (K${r.clip}) | ${r.in} | ${r.out||'pågår / saknar stopp'} | ${star(c.id,r.take)} | ${md(r.bin)} | ${md(details(r.take))} |`));
+      else out.push(`| ${md(cardSummary(c))} | ${blockOf(c,s)} | – | – | – | – | – | Ingen loggad inspelning. ${md(details(null))} |`);
+      const outside=entries.filter(e=>!e.rec&&rs.length);if(outside.length)out.push(`| Anteckningar utanför REC | | | | | | | ${md(outside.map(e=>`${e.tc} ${ref(e)} ${event(e)}`).join(' / '))} |`);
+    }
+    out.push('','<details><summary>Manustext</summary>','');
+    s.cards.filter(c=>c.kind!=='insert').forEach(c=>out.push(`**${cardSummary(c)}**`,'',c.text,''));out.push('</details>','');
+  }
+  const loose=E.filter(e=>!known.has(e.cardId));
+  if(loose.length){out.push('## Övriga anteckningar (borttagna kort)','');loose.forEach(e=>out.push(`- ${e.tc} · ${ref(e)} · Block ${e.block??'–'} · ${e.card}: ${event(e)}`));out.push('');}
   if(TR){
-    const nom=Math.round(TR.fps||25),F=tc=>{const m=String(tc||'').split(/[:;.]/).map(Number);return m.length<4?0:((m[0]*60+m[1])*60+m[2])*nom+m[3];};
-    const rows=TR.turns.map(t=>({f:F(t.tc),o:1,line:`\`${t.tc}\` **${t.speaker}:** ${t.text}`}));
-    E.forEach(e=>{
-      if(e.kind==='tag') rows.push({f:F(e.tc),o:0,line:`\`${e.tc}\` ⟡ **[${e.tag}]**${e.note?' '+e.note:''} _(loggad på ${e.cardId?fid(e.cardId):'–'})_${near[e.id]?' '+near[e.id]:''}`});
-      else if(e.kind==='note') rows.push({f:F(e.tc),o:0,line:`\`${e.tc}\` ⟡ **[Kommentar]** ${e.text}`});
-      else if(e.kind==='card') rows.push({f:F(e.tc),o:0,line:`\`${e.tc}\` ▸ _På skärm: ${fid(e.cardId)}_`});
-      else if(e.kind==='reveal'||e.kind==='cue') rows.push({f:F(e.tc),o:0,line:`\`${e.tc}\` ↳ _${e.text}_`});
-      else if(e.kind==='rec'||e.kind==='stop') rows.push({f:F(e.tc),o:0,line:`\`${e.tc}\` ${e.kind==='rec'?'●':'■'} _${e.text}_`});
-    });
+    const nom=Math.round(TR.fps||settings.fps||25),frame=tc=>parseTC(tc,nom)||0;
+    const rows=TR.turns.map(t=>({f:frame(t.tc),o:1,line:`\`${t.tc}\` **${t.speaker}:** ${t.text}`}));
+    E.forEach(e=>rows.push({f:frame(e.tc),o:0,line:`\`${e.tc}\` ${e.kind==='card'?'▸':'⟡'} **[${e.kind==='card'?'Kort':e.kind==='tag'?e.tag:e.kind==='note'?'Kommentar':e.kind==='rec'?'REC start':e.kind==='stop'?'REC stopp':'Följdfråga'}]** ${ref(e)} · Block ${e.block??'–'} · ${star(e.cardId,e.take||1)}${event(e)}`}));
     rows.sort((a,b)=>a.f-b.f||a.o-b.o);
-    out.push('## Transkript med logg (kamerans tidskod)','',
-      `Transkriberat ur kamerafilen: ${TR.sources.map(x=>`${String(x.path).split('/').pop()} (start ${x.start_tc})`).join(' · ')}. Repliker: **Namn:** text. Min logg är inflätad: ▸ frågan visas på skärmen, ⟡ tagg eller kommentar, ↳ följdfråga eller meddelande.`,'');
-    rows.forEach(r=>out.push(r.line+'  '));out.push('');
+    out.push('## Transkript med logg (kamerans tidskod)','',`Källor: ${(TR.sources||[]).map(x=>`${String(x.path).split('/').pop()} (start ${x.start_tc})`).join(' · ')}`,'',...rows.map(r=>r.line+'  '),'');
   }
-  out.push('## Tidslinje','','Hela loggen i tidsordning. Frågor anges med F-nummer – se manuset ovan för frågetexten.','','| Tidskod | Relativ | Fråga | Händelse | ⚠ |','|---|---|---|---|---|');
-  const TY={card:'▸ På skärm',reveal:'↳ Visat',rec:'● REC start',stop:'■ REC stopp',cue:'→ Till värden',tag:'Tagg',note:'Kommentar'};
-  E.forEach(e=>{
-    const ev=e.kind==='card'?TY.card:e.kind==='tag'?`**${e.tag}**${e.note?' – '+e.note:''}`:e.kind==='rec'||e.kind==='stop'?TY[e.kind]:e.kind==='cue'?`→ ${e.text}`:`${TY[e.kind]||e.kind}: ${e.text.replace(/^Följdfråga: /,'följdfråga – ')}`;
-    out.push(`| ${e.tc} | ${rel(e)} | ${e.cardId?fid(e.cardId):''} | ${md(ev)} | ${md(near[e.id]?near[e.id].replace(/^⚠ /,''):'')} |`);
-  });
-  const J={episode:ep.title,guest:ep.guest,guestTitle:ep.guestTitle,fps:sy?sy.fps:S.fps,synced:!!sy,
-    clips:L.clips.map(c=>({clip:'K'+c.n,startTc:c.startTc,endTc:c.endTc})),
-    script:ep.sections.map(s=>({section:s.title,cards:s.cards.map(c=>({f:fid(c.id),kind:c.kind,text:cardSummary(c),followUp:c.followUp||undefined,options:c.kind==='moment'&&c.list.length?c.list:undefined}))})),
-    log:E.map(e=>({tc:e.tc,rel:rel(e),f:e.cardId?fid(e.cardId):undefined,kind:e.kind,tag:e.tag||undefined,text:(e.kind==='tag'?e.note:e.text)||undefined,flag:near[e.id]||undefined})),
-    notes:(L.notes||'').trim()||undefined};
-  out.push('','## Data (JSON)','','```json',JSON.stringify(J),'```');
-  return out.join('\n');
+  out.push('## Tidslinje','','| Tidskod | Relativ | Segment | Block | Kort / typ | Tagning | Vald | Händelse |','|---|---|---|---|---|---|---|---|');
+  E.forEach(e=>out.push(`| ${e.tc} | ${rel(e)} | ${e.segment??'–'} | ${e.block??'–'} | ${md(e.card)} | T${e.take||1} | ${star(e.cardId,e.take||1)} | ${md(event(e))} |`));
+  const J={app:'logsync-tape',episode:ep.title,fps:settings.fps,clips:L.clips,script:sections,takes:L.takes||{},selected:L.selected||{},ranges,log:E,notes:L.notes||''};
+  out.push('','## Data (JSON)','','```json',JSON.stringify(J),'```');return out.join('\n');
 }
 function buildCsv(){
-  const safe=v=>{v=String(v??'');return /^[=+\-@\t\r]/.test(v)?"'"+v:v;};   // hindra att kalkylprogram tolkar text som formel
-  const q=v=>'"'+safe(v).replace(/"/g,'""')+'"';
-  const L=epLog(),num={},start={};let n=0;activeEp().sections.forEach(s=>s.cards.forEach(c=>num[c.id]='F'+(++n)));L.clips.forEach(c=>start[c.n]=c.startMs);
-  const rows=[['Tidskod','Klipp','Tid in i klippet','REC','Fråga','Typ','Tagg','Kommentar','Sektion','Kort']];
-  L.entries.slice().sort((a,b)=>a.ms-b.ms).forEach(e=>rows.push([e.tc,e.rec?'K'+e.clip:'',e.rec&&start[e.clip]?fmtDur(e.ms-start[e.clip]):'',e.rec?'ja':'nej',num[e.cardId]||'',
-    {card:'på skärm',reveal:'visat',rec:'rec start',stop:'rec stopp',cue:'till värden',tag:'tagg',note:'kommentar'}[e.kind]||e.kind,e.tag,e.kind==='tag'?e.note:e.text,e.section,e.card]));
-  return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+  const safe=v=>{v=String(v??'');return /^[=+\-@\t\r]/.test(v)?"'"+v:v;},q=v=>'"'+safe(v).replace(/"/g,'""')+'"',L=epLog();
+  const rows=[['Tidskod','Klipp','Tid in i klippet','REC','Segment','Block','Kort','Typ','Tagning','Vald','Bin','Alternativ till','Tagg','Kommentar','Sektion']];
+  [...L.entries].sort((a,b)=>a.ms-b.ms).forEach(e=>{const c=L.clips.find(c=>c.n===e.clip);rows.push([e.tc,e.rec?'K'+e.clip:'',e.rec&&c?fmtDur(e.ms-c.startMs):'',e.rec?'ja':'nej',e.segment,e.block,e.card,e.type,e.take||1,selectedTake(e.cardId,e.take||1)?'★':'',takeBin(e.cardId,e.take||1),e.alternativeOf,e.tag,e.kind==='tag'?e.note:e.text,e.section]);});
+  return '\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n');
 }
+
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function fileBase(){const ep=activeEp(),E=epLog().entries,d=E.length?new Date(Math.min(...E.map(e=>e.ms))):new Date();return ('logg-'+(ep.guest||ep.title||'episod')+'-'+d.toLocaleDateString('sv-SE')).replace(/[^\wåäöÅÄÖ.-]+/g,'-');}
 function openExport(){
@@ -1655,7 +1278,7 @@ function openExport(){
   showModal(`<div class="modal-card"><h3>Exportera logg</h3>
     <p>${L.entries.length} rader i ${L.clips.length} klipp. Underlaget innehåller manus, din logg med tidskod och en färdig instruktion för grovklipp. Klistra in i Claude eller ChatGPT och bifoga transkriptet med tidskod separat.</p>
     <label>Mållängd för klippet (valfritt)<input id="exLen" placeholder="t.ex. 12 minuter"></label>
-    <label>Inspelningsnoteringar till klipparen (sparas med loggen)<textarea id="exNotes" rows="3" placeholder="T.ex. Värden bad mig byta fråga på skärmen innan gästen svarat klart – taggar strax efter ett frågebyte hör ofta till föregående fråga.">${esc(L.notes||'')}</textarea></label>
+    <label>Inspelningsnoteringar till klipparen (sparas med loggen)<textarea id="exNotes" rows="3" placeholder="T.ex. Segment 3, tagning 2: använd slutet från den alternativa versionen.">${esc(L.notes||'')}</textarea></label>
     <div id="ttBox" class="tt-box"></div>
     <div class="row"><button class="primary" data-a="ex-copy">Kopiera för Claude / ChatGPT</button><button data-a="ex-md">Ladda ner .md</button><button data-a="ex-csv">Ladda ner .csv</button></div>
     <details><summary class="muted">Förhandsgranska</summary><pre class="ex-pre" id="exPre"></pre></details>
@@ -1663,21 +1286,21 @@ function openExport(){
   const upd=()=>$('#exPre').textContent=buildMarkdown($('#exLen').value.trim());upd();$('#exLen').addEventListener('input',upd);$('#exNotes').addEventListener('input',e=>{epLog().notes=e.target.value;saveLog();upd();});
   exUpd=upd;ttRender();
 }
-/* ---- Logsync-appen: lokal hjälptjänst på den egna datorn (transkribering och brandinghämtning) ---- */
-// Adressen kan bytas för tester: localStorage.setItem('vh.helper','http://127.0.0.1:…')
-const HELPER=(()=>{try{return localStorage.getItem('vh.helper')||'';}catch(e){return '';}})()||'http://127.0.0.1:47811';
-const helperZip=()=>(/^https?:/.test(location.protocol)?'':(settings.publicUrl||'').replace(/[^/]*$/,''))+'Logsync-app.zip';
+/* ---- Logsync Tape-appen: lokal hjälptjänst på den egna datorn (transkribering) ---- */
+// Adressen kan bytas för tester: localStorage.setItem('lst.helper','http://127.0.0.1:…')
+const HELPER=(()=>{try{return localStorage.getItem('lst.helper')||'';}catch(e){return '';}})()||'http://127.0.0.1:47812';
+const helperZip=()=>(/^https?:/.test(location.protocol)?'':(settings.publicUrl||'').replace(/[^/]*$/,''))+'Logsync-Tape-app.zip';
 let exUpd=()=>{},ttFiles=[],ttTimer=null,ttUp=null;
 async function tt(path,body){
-  let r;try{r=await fetch(HELPER+path,{method:body?'POST':'GET',headers:{'X-Logsync':'1','X-Logsync-Page':location.href.split('#')[0],'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});}
-  catch(e){const er=new Error('Logsync-appen är inte igång');er.offline=true;throw er;}
+  let r;try{r=await fetch(HELPER+path,{method:body?'POST':'GET',headers:{'X-Logsync-Tape':'1','X-Logsync-Tape-Page':location.href.split('#')[0],'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});}
+  catch(e){const er=new Error('Logsync Tape-appen är inte igång');er.offline=true;throw er;}
   const j=await r.json().catch(()=>({}));if(!r.ok) throw new Error(j.error||('HTTP '+r.status));return j;}
 // Startar menyradsappen via dess länkschema och väntar tills den svarar
 async function startHelper(m){
-  location.href='logsync://start';
+  location.href='logsync-tape://start';
   for(let i=0;i<45;i++){await sleep(2000);if(m&&document.contains(m)) m.textContent='Väntar på att appen startar … ('+(i*2)+' s)';
     try{await tt('/status');return true;}catch(e){}}
-  if(m&&document.contains(m)) m.innerHTML=`Hittar inte appen. Är <b>Logsync.app</b> öppnad en gång från Program? (<a href="${helperZip()}" style="color:inherit">Hämta den här</a>.) Chrome kan också ha frågat om tillgång till enheter på datorn – tillåt det.`;
+  if(m&&document.contains(m)) m.innerHTML=`Hittar inte appen. Är <b>Logsync Tape.app</b> öppnad en gång från Program? (<a href="${helperZip()}" style="color:inherit">Hämta den här</a>.) Chrome kan också ha frågat om tillgång till enheter på datorn – tillåt det.`;
   return false;
 }
 function ttGuestName(){const g=(activeEp().guest||'').trim();return g?g.split(/\s+/)[0]:'Gäst';}
@@ -1685,7 +1308,7 @@ async function ttRender(){
   const box=$('#ttBox');if(!box) return;const L=epLog(),T=L.transcript;
   let st;try{st=await tt('/status');ttUp=true;}catch(e){ttUp=false;}
   const have=T&&T.turns?`<div class="tt-ok">✓ Transkript inläst: ${T.turns.length} repliker · ${T.sources.map(x=>esc(String(x.path).split('/').pop())).join(', ')} <button class="ghost" data-a="ex-tt-clear">Ta bort</button></div>`:'';
-  if(!ttUp){box.innerHTML=`<h4>Transkript <span class="muted">· av</span></h4>${have}<div class="row"><button data-a="ex-tt-start">▶ Starta Logsync-appen</button><span id="ttMsg" class="muted">Startar menyradsappen på den här datorn. Första gången: <a href="${helperZip()}" style="color:inherit">hämta Logsync.app</a>, lägg den i Program och öppna den en gång därifrån.</span></div>`;return;}
+  if(!ttUp){box.innerHTML=`<h4>Transkript <span class="muted">· av</span></h4>${have}<div class="row"><button data-a="ex-tt-start">▶ Starta Logsync Tape-appen</button><span id="ttMsg" class="muted">Startar menyradsappen på den här datorn. Första gången: <a href="${helperZip()}" style="color:inherit">hämta Logsync Tape.app</a>, lägg den i Program och öppna den en gång därifrån.</span></div>`;return;}
   const busy=st.state==='running';
   box.innerHTML=`<h4>Transkript <span class="muted">· igång ✓</span> <button class="ghost" data-a="ex-tt-stop" ${busy?'disabled':''} title="Stänger menyradsappen">■ Stäng av</button></h4>${have}
     <div class="row"><label>Kanal 1<input id="ttN1" value="${esc(settings.ttHost||settings.hostName||'Värd')}"></label><label>Kanal 2<input id="ttN2" value="${esc(ttGuestName())}"></label>
@@ -1693,7 +1316,7 @@ async function ttRender(){
     <div class="row"><button data-a="ex-tt-pick" ${busy?'disabled':''}>Välj kamerafil…</button><span id="ttFiles" class="muted">${ttFiles.length?ttFiles.map(f=>esc(f.name)+' · start '+esc(f.start_tc||'?')+' · '+Math.round(f.duration/60)+' min').join('<br>'):'Ingen fil vald'}</span></div>
     <div class="row"><button class="primary" data-a="ex-tt-run" ${busy||!ttFiles.length?'disabled':''}>Transkribera</button>${busy?'<button data-a="ex-tt-cancel" class="danger">Avbryt</button>':''}<span id="ttMsg" class="muted"></span></div>
     <div class="tt-bar"><div id="ttBar"></div></div>`;
-  $('#ttLang').value=settings.ttLang||'en';
+  $('#ttLang').value=settings.ttLang||'sv';
   if(busy) ttPoll();
 }
 function ttPoll(){
@@ -1754,23 +1377,7 @@ function exportAction(a){
 }
 
 /* ---- open display ---- */
-function displayUrl(){return location.href.split('#')[0]+'#display';}
-async function openDisplay(){
-  const w=window.open(displayUrl(),'vh-display','popup=yes,width=1280,height=720');
-  if(!w){toast('Popup blockerad. Tillåt popups för sidan, eller öppna länken manuellt: '+displayUrl(),8000);return;}
-  displayWin=w;
-  setTimeout(broadcast,600);
-  // Försök placera fönstret på extern skärm (Chrome/Edge, kräver tillstånd)
-  try{
-    if('getScreenDetails' in window){
-      const sd=await window.getScreenDetails();
-      const ext=sd.screens.find(s=>s!==sd.currentScreen)||sd.screens.find(s=>!s.isPrimary);
-      if(ext){w.moveTo(ext.availLeft,ext.availTop);w.resizeTo(ext.availWidth,ext.availHeight);toast('Värdskärmen flyttad till '+(ext.label||'extern skärm')+'. Klicka på den för helskärm.');}
-    }
-  }catch(e){}
-}
 
-/* ---- UI shell ---- */
 function initOperator(){
   document.body.className='mode-operator';
   document.body.innerHTML=`
@@ -1778,23 +1385,21 @@ function initOperator(){
     <header class="op-hdr">
       <div class="brand" id="brandHdr"></div>
       <select id="epSel" title="Aktiv episod"></select>
-      <nav class="tabs"><button data-view="live" class="on">Live</button><button data-view="edit">Redigera</button></nav>
+      <nav class="tabs"><button data-view="live" class="on">Inspelning</button><button data-view="edit">Redigera</button></nav>
       <div class="grow"></div>
       <div class="timer" id="timerBox"><span id="tmr">0:00:00</span><button class="ghost" data-a="timer" id="tmrBtn" title="Start/paus (T)">▶</button><button class="ghost" data-a="timer-reset" title="Nollställ">⟲</button></div>
-      <button class="conn" id="conn" data-a="open-display"><i></i><span>Öppna värdskärm</span></button>
+
       <button data-a="settings" title="Inställningar">⚙︎</button>
     </header>
     <section id="live" class="op-live">
       <aside class="rundown" id="rundown"></aside>
       <main class="center">
-        <div class="pv-wrap" id="pvWrap"><div class="stage" id="pvStage"></div><div class="pv-badges" id="pvBadges"></div></div>
+        <article class="script-preview panel" id="pvWrap"><div id="pvStage"></div></article>
         <div class="ctrl">
           <button data-a="prev">◀ Bakåt<kbd>←</kbd></button>
           <button data-a="next" class="primary big">Nästa ▶<kbd>→</kbd></button>
           <button data-a="follow" id="bFollow">Följdfråga<kbd>F</kbd></button>
-          <button data-a="info" id="bInfo">Bakgrund<kbd>I</kbd></button>
-          <button data-a="blackout" id="bBlack">Standby<kbd>B</kbd></button>
-          <span class="sz" title="Textstorlek för aktuellt kort (− / +). Klicka på procenten för att återställa."><button data-a="sz-down">A−</button><button data-a="sz-reset" id="szVal" class="ghost">100%</button><button data-a="sz-up">A+</button></span>
+
         </div>
         <section class="panel logger" id="logger">
           <div class="lg-top">
@@ -1810,24 +1415,18 @@ function initOperator(){
         </section>
       </main>
       <aside class="side">
-        <div class="panel">
-          <h4>Meddelande till värden</h4>
-          <div class="cues" id="cues"></div>
-          <form id="cueForm" class="cue-row"><input id="cueInput" placeholder="Eget meddelande + Enter" autocomplete="off"><button type="button" data-a="cue-clear">Rensa</button></form>
-          <div class="cue-active" id="cueActive"></div>
-        </div>
         <div class="panel" id="nowPanel"></div>
         <div class="panel qe">
           <h4>Snabbredigera aktuellt kort</h4>
-          <textarea id="qeText" placeholder="Fråga"></textarea>
+          <textarea id="qeText" placeholder="Replik eller instruktion"></textarea>
           <textarea id="qeFollow" placeholder="Följdfråga (valfri)"></textarea>
-          <div class="hint">Ändringar syns direkt på värdskärmen och sparas.</div>
+          <div class="hint">Ändringar sparas automatiskt i manuset.</div>
         </div>
       </aside>
     </section>
     <section id="edit" class="op-edit" hidden></section>
     <footer class="op-ftr">
-      <span><b>→ / Space</b> nästa</span><span><b>←</b> bakåt</span><span><b>↑↓</b> hela kort</span><span><b>F</b> följdfråga</span><span><b>I</b> bakgrund</span><span><b>B</b> standby</span><span><b>R</b> rec</span><span><b>C</b> kommentar</span><span><b>⇧1–9</b> loggtagg</span><span><b>T</b> timer</span><span><b>− +</b> textstorlek</span><span><b>1–9</b> meddelande</span><span><b>Esc</b> rensa</span><span>Funkar med presentationsklicker</span>
+      <span><b>→ / mellanslag</b> nästa</span><span><b>←</b> bakåt</span><span><b>R</b> REC</span><span><b>C</b> kommentar</span><span><b>⇧1–4</b> tagg</span><span><b>T</b> timer</span>
       <span class="save-ind" id="saveInd"></span>
     </footer>
   </div>
@@ -1847,7 +1446,7 @@ function initOperator(){
   $('#epSel').addEventListener('change',e=>switchEpisode(e.target.value));
   $('#noteForm').addEventListener('submit',e=>{e.preventDefault();const inp=$('#noteInput'),v=inp.value.trim();
     if(v){addEntry({kind:'note',text:v},noteCtx||undefined);flashLog();}inp.value='';noteCtx=null;$('#noteTc').textContent='';inp.blur();});
-  $('#noteInput').addEventListener('input',e=>{if(e.target.value&&!noteCtx){const ms=Date.now();noteCtx={ms,tc:tcAt(ms),cardId:live.cardId,reveal:live.reveal};$('#noteTc').textContent=noteCtx.tc;}
+  $('#noteInput').addEventListener('input',e=>{if(e.target.value&&!noteCtx){const ms=Date.now();noteCtx={ms,tc:tcAt(ms),cardId:live.cardId,reveal:live.reveal,take:takeFor(live.cardId),segment:findCard(live.cardId)?.sec.segment,block:findCard(live.cardId)?blockOf(findCard(live.cardId).card,findCard(live.cardId).sec):null,clip:live.rec.on?live.rec.clip:0,rec:live.rec.on};$('#noteTc').textContent=noteCtx.tc;}
     if(!e.target.value){noteCtx=null;$('#noteTc').textContent='';}});
   $('#noteInput').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';noteCtx=null;$('#noteTc').textContent='';e.target.blur();}});
   $('#lgList').addEventListener('focusout',e=>{const t=e.target.closest('.lg-text');if(t) saveLogText(t);});
@@ -1855,94 +1454,63 @@ function initOperator(){
   requestAnimationFrame(tcLoop);
   setInterval(renderLogMeta,500);
   if(settings.phoneSession) relayListen(settings.phoneSession,onPhoneMsg);
-  $('#cueForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#cueInput').value.trim();if(v){sendCue(v);$('#cueInput').value='';}});
   $('#qeText').addEventListener('input',e=>quickEdit('text',e.target.value));
   $('#qeFollow').addEventListener('input',e=>quickEdit('followUp',e.target.value));
-  if(CH) CH.addEventListener('message',onUp);
-  addEventListener('message',onUp);
   addEventListener('storage',e=>{ // annan operatörsflik ändrade datan
     if(e.key===LS_DATA&&e.newValue){try{data=JSON.parse(e.newValue);ensurePos();renderAll();}catch(x){}}
   });
-  new ResizeObserver(scalePreview).observe($('#pvWrap'));
-  setInterval(()=>{const t=$('#tmr');if(t) t.textContent=fmtTime(timerMs(live.timer));tickStage($('#pvStage'));renderConn();},250);
+  setInterval(()=>{const t=$('#tmr');if(t) t.textContent=fmtTime(timerMs(live.timer));},250);
   addEventListener('beforeunload',()=>saveData(true));
 
   renderAll();broadcast();
-  if(!BRAND&&!getFonts().faces.length&&!localStorage.getItem('vh.brandhint')){
-    localStorage.setItem('vh.brandhint','1');toast('Tips: hämta er logotyp, era färger och ert typsnitt under ⚙︎ → Branding.',9000);}
+
 }
 
-function renderBrandHeader(){const h=$('#brandHdr');if(h) h.innerHTML=brandLogo('hdr')+'<b>Logsync</b>';}
-function renderAll(){renderBrandHeader();renderHeader();renderLive();renderLog();if(view==='edit') renderEditor();}
+function renderAppHeader(){const h=$('#brandHdr');if(h) h.innerHTML='<b>Logsync Tape</b>';}
+function renderAll(){renderAppHeader();renderHeader();renderLive();renderLog();if(view==='edit') renderEditor();}
 function renderHeader(){
   $('#epSel').innerHTML=data.episodes.map(e=>`<option value="${e.id}" ${e.id===data.activeEpisodeId?'selected':''}>${esc((e.guest?e.guest+' – ':'')+(e.title||'Namnlös'))}</option>`).join('');
 }
-function renderConn(){
-  const ok=Date.now()-lastPing<5000,b=$('#conn');if(!b) return;
-  b.classList.toggle('ok',ok);b.querySelector('span').textContent=ok?'Värdskärm ansluten':'Öppna värdskärm';
-}
 function renderLive(){
   renderRundown();renderPreview();renderSide();
-  const f=findCard(live.cardId),c=f&&f.card;
-  $('#bFollow').classList.toggle('on',!!(c&&((c.kind==='moment'&&live.reveal>=c.list.length&&c.list.length)||(c.followUp&&live.reveal>=1))));
-  $('#bFollow').disabled=!c||!(c.kind==='moment'?c.list.length:(c.followUp&&c.kind!=='script'));
-  $('#bInfo').classList.toggle('on',live.showInfo);
-  $('#bBlack').classList.toggle('on',live.blackout);
-  $('#szVal').textContent=Math.round(((c&&c.scale)||1)*100)+'%';
-  $('#szVal').classList.toggle('on',!!(c&&c.scale&&c.scale!==1));
+  const c=findCard(live.cardId)?.card;
+  $('#bFollow').hidden=!c?.followUp;
   $('#tmrBtn').textContent=live.timer.running?'⏸':'▶';
   $('#timerBox').classList.toggle('run',live.timer.running);
 }
 function renderRundown(){
-  const ep=activeEp();if(!ep){$('#rundown').innerHTML='';return;}
-  let h=`<div class="rd-head"><div class="rd-title">${esc(ep.title||'Namnlös')}</div><div class="rd-guest">${esc(ep.guest)}${ep.guestTitle?' · '+esc(ep.guestTitle):''}</div></div>`;
-  for(const s of ep.sections){
-    h+=`<div class="rd-sec">${esc(s.title)}</div>`;
-    for(const c of s.cards){
-      const cls=['rd-card','k-'+c.kind];
-      if(c.id===live.cardId) cls.push('cur');if(live.visited[c.id]) cls.push('done');if(live.skipped[c.id]) cls.push('skip');
-      const flags=(c.recurring?'↻ ':'')+(c.followUp&&c.kind!=='script'?'⤷':'');
-      h+=`<div class="${cls.join(' ')}" data-a="jump" data-id="${c.id}"><span class="rd-k">${hm(c.kind)}</span><span class="rd-t">${esc(cardSummary(c))}</span><span class="rd-f">${flags}</span><button class="rd-skip" data-a="skip" data-id="${c.id}" title="${live.skipped[c.id]?'Ta tillbaka':'Hoppa över'}">${live.skipped[c.id]?'↺':'⊘'}</button></div>`;
-    }
+  const ep=activeEp();if(!ep)return;
+  let h=`<div class="rd-head"><div class="rd-title">${esc(ep.title)}</div><label>Stegordning <select id="orderSelect"><option value="block" ${settings.order==='block'?'selected':''}>Inspelningsblock (1 → 2 → 3 → 4)</option><option value="program" ${settings.order!=='block'?'selected':''}>Programordning (1–8)</option></select></label></div>`;
+  let group='';
+  for(const c of orderedCards()){
+    const s=findCard(c.id).sec,key=s.id+'|'+blockOf(c,s);
+    if(key!==group){group=key;h+=`<div class="rd-sec">${s.segment||''}. ${esc(s.title)}<br>Block ${blockOf(c,s)} · ${esc(s.place||'–')}</div>`;}
+    if(c.kind==='insert'){h+=`<div class="rd-insert">${esc(c.text)}<small>läggs in i efterhand</small></div>`;continue;}
+    h+=`<div class="rd-card ${c.alternativeOf?'alternative':''} ${c.id===live.cardId?'cur':''} ${live.skipped[c.id]?'skip':''}" data-a="jump" data-id="${c.id}"><span class="rd-t">${c.alternativeOf?'↳ ':''}${esc(cardSummary(c))}</span>${c.alternativeOf?'':`<button class="rd-skip" data-a="skip" data-id="${c.id}" title="Hoppa över / ta tillbaka">${live.skipped[c.id]?'↺':'⊘'}</button>`}</div>`;
   }
-  h+=`<div class="rd-foot"><button data-a="reset-session">Nollställ bockar och överhoppade</button></div>`;
-  const rd=$('#rundown');rd.innerHTML=h;
-  const cur=rd.querySelector('.cur');if(cur) cur.scrollIntoView({block:'nearest'});
+  h+='<div class="rd-foot"><button data-a="reset-session">Nollställ bockar och överhoppade</button></div>';
+  $('#rundown').innerHTML=h;
+  $('#orderSelect').onchange=e=>{settings.order=e.target.value;saveSettings();renderLive();};
+  $('#rundown .cur')?.scrollIntoView({block:'nearest'});
 }
-function scalePreview(){const w=$('#pvWrap').clientWidth;$('#pvStage').style.transform=`scale(${w/1920})`;}
+function scalePreview(){}
 function renderPreview(){
-  const v=viewModel();renderStage($('#pvStage'),v);scalePreview();
-  const b=[];if(live.blackout) b.push('STANDBY');if(settings.mirror) b.push('SPEGLAD');
-  $('#pvBadges').innerHTML=b.map(x=>`<span>${x}</span>`).join('');
+  const el=$('#pvStage');if(!el)return;
+  if(live.calib){el.innerHTML='<div class="sy-cal"><div data-cal></div><span>Kalibrering – rikta mobilen mot tidskoden</span></div>';tickCal(el,settings.fps);return;}
+  const f=findCard(live.cardId);
+  if(!f){el.innerHTML='<h2>Importera ditt manus</h2><button class="primary" data-a="import">Klistra in manus</button>';return;}
+  const {card:c,sec:s}=f,t=takeFor(c.id),root=c.alternativeOf||c.id;
+  const variants=s.cards.filter(x=>x.id===root||x.alternativeOf===root);
+  el.innerHTML=`<div class="take-label">Segment ${s.segment||'–'} · Block ${blockOf(c,s)} · ${esc(s.place||'–')} · ${s.segment||'–'}·T${t}${selectedTake(c.id,t)?' ★ vald tagning':''}${isSlask(c.id,t)?' · Slask':''}</div><h2>${esc(cardSummary(c))}</h2><div class="script-text">${nl2br(c.text)}</div>${c.followUp?`<p><b>Följdfråga:</b> ${nl2br(c.followUp)}</p>`:''}${variants.length>1?`<div class="variants">${variants.map(v=>`<button data-a="jump" data-id="${v.id}" class="${v.id===c.id?'on':''}">${v.alternativeOf?'Alternativ':'Huvudversion'}</button>`).join('')}</div>`:''}`;
 }
 function renderSide(){
-  $('#lgTags').innerHTML=settings.logTags.slice(0,9).map((t,i)=>`<button data-a="log-tag" data-i="${i}" title="Shift+${i+1}">${esc(t)}<kbd>⇧${i+1}</kbd></button>`).join('');
+  $('#lgTags').innerHTML=settings.logTags.slice(0,4).map((t,i)=>`<button data-a="log-tag" data-i="${i}" title="Shift+${i+1}">${esc(t)}<kbd>⇧${i+1}</kbd></button>`).join('');
   renderRecState();renderLogMeta();
-  $('#cues').innerHTML=settings.cues.slice(0,9).map((c,i)=>`<button data-a="cue" data-i="${i}" title="${esc(c)}">${esc(c)}<kbd>${i+1}</kbd></button>`).join('');
-  $('#cueActive').textContent=cueVisible({cue:live.cue})?'Visas nu: '+live.cue.text:'';
-  const f=findCard(live.cardId);
-  const np=$('#nowPanel');
-  if(!f){np.innerHTML='<h4>Aktuellt kort</h4><div class="muted">Inget kort.</div>';}
-  else{
-    const c=f.card;let h=`<h4>Aktuellt kort · bara för dig</h4><div class="now-sec"><span class="kbadge">${hm(c.kind)}${KINDS[c.kind]}</span>${esc(f.sec.title)}</div>`;
-    if(c.kind==='moment'){
-      if(c.rules) h+=`<div class="now-bg">${esc(c.rules)}</div>`;
-      h+=`<ol class="now-list">${c.list.map((x,i)=>`<li class="${i<live.reveal?'rev':''}">${esc(x)}</li>`).join('')}</ol><div class="hint">→ visar nästa alternativ. F visar/döljer alla.</div>`;
-    }
-    if(c.followUp&&c.kind!=='script') h+=`<div class="muted" style="margin-top:6px">Följdfråga ${live.reveal>=1?'<b style="color:var(--acc)">visas stort</b>':(settings.previewFollowUp?'(syns litet – → gör den stor)':'(kommer på nästa →)')}</div><div>${esc(c.followUp)}</div>`;
-    if(c.background) h+=`<div class="now-bg">${esc(c.background)}</div><button data-a="info" class="${live.showInfo?'on':''}" style="width:100%">${live.showInfo?'Dölj bakgrund för värden':'Visa bakgrund för värden'}<kbd>I</kbd></button>`;
-    else if(c.kind!=='moment'&&!c.followUp) h+=`<div class="muted">Ingen bakgrund eller följdfråga.</div>`;
-    np.innerHTML=h;
-    const n=neighbour(1);
-    np.insertAdjacentHTML('beforeend',n?`<h4 style="margin-top:14px">Nästa kort</h4><div class="nb-t"><span class="kbadge">${hm(n.kind)}${KINDS[n.kind]}</span>${esc(cardSummary(n))}</div>`:'<h4 style="margin-top:14px">Nästa kort</h4><div class="muted">Slut på episoden.</div>');
-    // snabbredigering
-    const qt=$('#qeText'),qf=$('#qeFollow');
-    if(document.activeElement!==qt) qt.value=c.text;
-    if(document.activeElement!==qf) qf.value=c.followUp;
-    qt.placeholder=c.kind==='moment'?'Momentets titel':c.kind==='script'?'Manus (Namn: replik per rad)':'Fråga';
-    qf.hidden=c.kind==='moment'||c.kind==='script';
-  }
+  const f=findCard(live.cardId),n=neighbour(1);
+  $('#nowPanel').innerHTML=`<h4>Nästa kort</h4><p>${esc(n?cardSummary(n):'Slut på manuset')}</p>${f?.card.background?`<h4>Anteckning</h4><p>${nl2br(f.card.background)}</p>`:''}`;
+  for(const [id,field] of [['qeText','text'],['qeFollow','followUp']])if(document.activeElement!==$('#'+id))$('#'+id).value=f?.card[field]||'';
 }
+
 function quickEdit(field,val){
   const f=findCard(live.cardId);if(!f) return;
   f.card[field]=val;ensurePos();saveData();broadcastSoon();
@@ -1967,25 +1535,21 @@ function onClick(e){
   const a=el.dataset.a,id=el.dataset.id;
   switch(a){
     case 'next':next();break;case 'prev':prev();break;
-    case 'follow':toggleFollow();break;case 'info':toggleInfo();break;case 'blackout':toggleBlackout();break;
+    case 'follow':toggleFollow();break;
     case 'jump':go(id,0);break;
     case 'skip':e.stopPropagation();live.skipped[id]=!live.skipped[id];if(!live.skipped[id]) delete live.skipped[id];saveLive();renderLive();broadcast();break;
     case 'reset-session':if(confirm('Nollställa bockar och överhoppade kort?')){live.visited={};live.skipped={};ensurePos();commit();}break;
-    case 'cue':sendCue(settings.cues[+el.dataset.i]);break;
-    case 'sz-down':cardSize(-1);break;case 'sz-up':cardSize(1);break;case 'sz-reset':cardSize(0);break;
-    case 'cue-clear':clearCue();break;
     case 'timer':toggleTimer();break;
     case 'timer-reset':resetTimer();break;
-    case 'open-display':openDisplay();break;
     case 'settings':openSettings();break;
     case 'rec':toggleRec();break;
     case 'log-tag':logTag(+el.dataset.i);break;
-    case 'log-del':{const L=epLog();L.entries=L.entries.filter(x=>x.id!==id);saveLog();renderLog();break;}
+    case 'log-del':{const L=epLog(),removed=L.entries.find(x=>x.id===id);L.entries=L.entries.filter(x=>x.id!==id);if(removed?.tag==='Bra tagning'){const last=L.entries.filter(x=>x.cardId===removed.cardId&&x.tag==='Bra tagning').at(-1);if(last)(L.selected||={})[removed.cardId]=last.take||1;else if(L.selected)delete L.selected[removed.cardId];}saveLog();renderLog();renderPreview();break;}
     case 'tc-sync':openSync();break;
     case 'log-export':openExport();break;
     case 'modal-close':closeModal();break;
     case 'undo':undo();break;
-    default:if(!syncAction(a,el)&&!phoneAction(a)&&!exportAction(a)&&!brandAction(a,el)) editorAction(a,el,e);
+    default:if(!syncAction(a,el)&&!phoneAction(a)&&!exportAction(a)) editorAction(a,el,e);
   }
 }
 
@@ -2005,16 +1569,15 @@ function renderEditor(){
   const ep=activeEp();
   const side=`<aside class="ed-side">
       <h4>Episoder</h4>
-      ${data.episodes.map(e=>`<div class="ed-ep ${e.id===data.activeEpisodeId?'on':''}" data-a="ep-pick" data-id="${e.id}">${esc(e.guest||'Utan gäst')}<small>${esc(e.title||'Namnlös')} · ${allCards(e).length} kort</small></div>`).join('')}
+      ${data.episodes.map(e=>`<div class="ed-ep ${e.id===data.activeEpisodeId?'on':''}" data-a="ep-pick" data-id="${e.id}">${esc(e.guest||'Inspelning')}<small>${esc(e.title||'Namnlös')} · ${allCards(e).filter(c=>c.kind!=='insert').length} kort</small></div>`).join('')}
       <button data-a="ep-new">＋ Ny tom episod</button>
       <button data-a="ep-dup">⧉ Duplicera episod</button>
-      <button data-a="ep-core" title="Ny episod som bara innehåller kärnfrågorna">⧉ Ny med kärnfrågorna</button>
       <button data-a="ep-del" class="danger">✕ Ta bort episod</button>
       <h4 style="margin-top:16px">Import / export</h4>
       <button data-a="import">⇣ Importera från Google Docs</button>
       <button data-a="export">⇡ Exportera backup (.json)</button>
       <button data-a="import-json">⇣ Läs in backup (.json)</button>
-      <button data-a="reset-all" class="danger">Återställ till exempeldata</button>
+      <button data-a="reset-all" class="danger">Återställ till tomt manus</button>
       <p class="hint">Allt sparas automatiskt i den här webbläsaren. Exportera en backup innan inspelning.</p>
     </aside>`;
   let main='<main class="ed-main"><div class="ed-wrap">';
@@ -2022,17 +1585,17 @@ function renderEditor(){
   else{
     main+=`<div class="ed-meta">
       <label>Episodtitel<input data-ef="title" value="${esc(ep.title)}"></label>
-      <label>Gäst<input data-ef="guest" value="${esc(ep.guest)}"></label>
-      <label>Gästens titel<input data-ef="guestTitle" value="${esc(ep.guestTitle)}"></label></div>`;
+      <label>Medverkande<input data-ef="guest" value="${esc(ep.guest)}"></label>
+      <label>Projektinformation<input data-ef="guestTitle" value="${esc(ep.guestTitle)}"></label></div>`;
     ep.sections.forEach((s,si)=>{
       main+=`<div class="ed-sec" data-sec="${s.id}">
         <div class="ed-sec-h"><input data-sf="title" value="${esc(s.title)}" placeholder="Sektionsnamn, t.ex. BLOCK 1">
           <button class="ghost" data-a="sec-up" data-id="${s.id}" title="Flytta upp" ${si===0?'disabled':''}>↑</button>
           <button class="ghost" data-a="sec-down" data-id="${s.id}" title="Flytta ner" ${si===ep.sections.length-1?'disabled':''}>↓</button>
           <button class="ghost danger" data-a="sec-del" data-id="${s.id}" title="Ta bort sektion">✕</button></div>
-        <div class="ed-cards">
+        <div class="set-grid"><label>Segment <input type="number" min="1" max="8" data-sf="segment" value="${s.segment||si+1}"></label><label>Block <select data-sf="block">${[1,2,3,4].map(b=>`<option value="${b}" ${b==s.block?'selected':''}>${b}</option>`).join('')}</select></label><label>Plats <input data-sf="place" value="${esc(s.place||'')}" placeholder="Ange plats"></label></div><div class="ed-cards">
           ${s.cards.map(c=>cardEditor(c)).join('')||'<div class="ed-empty">Inga kort ännu.</div>'}
-          <div class="ed-add">${Object.entries(KINDS).map(([k,l])=>`<button data-a="card-add" data-id="${s.id}" data-kind="${k}">＋ ${l}</button>`).join('')}</div>
+          <div class="ed-add">${[['script','Replik'],['insert','Inslag']].map(([k,l])=>`<button data-a="card-add" data-id="${s.id}" data-kind="${k}">＋ ${l}</button>`).join('')}</div>
         </div></div>`;
     });
     main+=`<button data-a="sec-add">＋ Ny sektion</button>`;
@@ -2045,43 +1608,22 @@ function renderEditor(){
   if(!ed._bound){ed._bound=true;ed.addEventListener('input',onEditorInput);ed.addEventListener('change',onEditorChange);}
 }
 function cardEditor(c){
-  const k=c.kind;
-  const t=(f,ph,cls='')=>`<textarea data-f="${f}" class="${cls}" placeholder="${ph}">${esc(c[f])}</textarea>`;
-  const opt=[];
-  const o=(f,ph,label)=>{if(c[f]) return t(f,ph);opt.push(`<button class="ghost" data-a="show-field" data-field="${f}" data-ph="${esc(ph)}">＋ ${label}</button>`);return '';};
-  let h=`<div class="ed-card k-${k}" data-card="${c.id}">
-    <div class="ed-card-top">
-      ${hm(k)}<select data-f="kind">${Object.entries(KINDS).map(([v,l])=>`<option value="${v}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>
-      ${k==='core'||k==='guest'?`<label title="Återkommande fråga"><input type="checkbox" data-f="recurring" ${c.recurring?'checked':''}> ↻ återkommande</label>`:''}
-      <select data-f="scale" title="Textstorlek på värdskärmen" style="margin-left:auto">${[0.5,0.6,0.7,0.8,0.9,1,1.1,1.2,1.3,1.4,1.5].map(x=>`<option value="${x}" ${Math.abs((c.scale||1)-x)<.01?'selected':''}>Storlek ${Math.round(x*100)}%</option>`).join('')}</select>
-      ${live.cardId===c.id?'<span class="badge" style="background:var(--acc)">LIVE</span>':''}
-      <button class="ghost" data-a="card-up" data-id="${c.id}" title="Flytta upp">↑</button>
-      <button class="ghost" data-a="card-down" data-id="${c.id}" title="Flytta ner">↓</button>
-      <button class="ghost" data-a="card-dup" data-id="${c.id}" title="Duplicera">⧉</button>
-      <button class="ghost danger" data-a="card-del" data-id="${c.id}" title="Ta bort">✕</button>
-    </div>`;
-  if(k==='moment'){
-    h+=t('text','Momentets titel, t.ex. Blind rank','ed-main-text')+o('rules','Regler/instruktion som värden ser först','Regler')
-      +`<input data-f="listLabel" value="${esc(c.listLabel)}" placeholder="Listans rubrik, t.ex. Payment methods">`
-      +`<textarea data-f="listText" placeholder="Alternativ – ett per rad. Visas ett i taget.">${esc((c.list||[]).join('\n'))}</textarea>`;
-  }else if(k==='script'){
-    h+=t('text','Manus. En rad per replik: "Namn: replik". Rader utan namn visas som scenanvisning.');
-  }else{
-    h+=t('text',k==='info'?'Text som visas för värden':'Fråga','ed-main-text')+o('followUp','Följdfråga – visas med F / →','Följdfråga');
-  }
-  h+=o('background','Bakgrund/anteckning – syns bara för dig (kan visas för värden med I)','Bakgrund');
-  if(opt.length) h+=`<div class="ed-opt">${opt.join('')}</div>`;
-  return h+'</div>';
+  const s=findCard(c.id).sec;
+  return `<div class="ed-card" data-card="${c.id}"><div class="ed-card-top"><b>${c.kind==='insert'?'Inslag – läggs in i efterhand':esc(cardSummary(c))}</b><button data-a="card-up" data-id="${c.id}">↑</button><button data-a="card-down" data-id="${c.id}">↓</button><button data-a="card-dup" data-id="${c.id}">⧉</button><button data-a="card-del" data-id="${c.id}">✕</button></div>
+  ${c.kind==='insert'?'':`<div class="set-grid"><label>Typ <select data-f="type">${CARD_TYPES.map(t=>`<option ${t===(c.type||'Replik')?'selected':''}>${t}</option>`).join('')}</select></label><label>Block för kortet <select data-f="block"><option value="">Följ segment (${s.block||1})</option>${[1,2,3,4].map(b=>`<option value="${b}" ${b==c.block?'selected':''}>${b}</option>`).join('')}</select></label><label>Alternativ till <select data-f="alternativeOf"><option value="">Huvudkort (eget steg)</option>${s.cards.filter(x=>x.id!==c.id&&x.kind!=='insert'&&!x.alternativeOf).map(x=>`<option value="${x.id}" ${x.id===c.alternativeOf?'selected':''}>${esc(cardSummary(x))}</option>`).join('')}</select></label></div><input data-f="title" value="${esc(c.title||'')}" placeholder="Kort titel (valfri)">`}
+  <textarea data-f="text" placeholder="Replik eller instruktion">${esc(c.text)}</textarea><textarea data-f="background" placeholder="Operatörens anteckning">${esc(c.background||'')}</textarea></div>`;
 }
+
 function onEditorInput(e){
   const el=e.target,ep=activeEp();if(!ep) return;
   if(el.dataset.ef){ep[el.dataset.ef]=el.value;renderHeader();saveData();broadcastSoon();return;}
-  if(el.dataset.sf){const s=ep.sections.find(x=>x.id===el.closest('[data-sec]').dataset.sec);if(s) s.title=el.value;saveData();broadcastSoon();return;}
+  if(el.dataset.sf){const s=ep.sections.find(x=>x.id===el.closest('[data-sec]').dataset.sec);if(s) s[el.dataset.sf]=['segment','block'].includes(el.dataset.sf)?+el.value:el.value;saveData();broadcastSoon();return;}
   const ce=el.closest('[data-card]');if(!ce||!el.dataset.f||el.dataset.f==='kind') return;
   const f=findCard(ce.dataset.card);if(!f) return;
   const fld=el.dataset.f;
   if(fld==='listText') f.card.list=el.value.split('\n').map(s=>s.trim()).filter(Boolean);
   else if(fld==='recurring') f.card.recurring=el.checked;
+  else if(fld==='block') f.card.block=el.value?+el.value:null;
   else if(fld==='scale') f.card.scale=+el.value;
   else f.card[fld]=el.value;
   saveData();broadcastSoon();
@@ -2099,24 +1641,23 @@ function editorAction(a,el){
   switch(a){
     case 'ep-pick':switchEpisode(id);break;
     case 'ep-new':{stopRec();snapshot();const e=emptyEpisode();data.episodes.push(e);switchEpisode(e.id);break;}
-    case 'ep-dup':case 'ep-core':{
+    case 'ep-dup':{
       if(!ep) return;snapshot();const e=clone(ep);e.id=uid();
-      e.title=e.title+(a==='ep-core'?' (ny)':' (kopia)');
-      if(a==='ep-core'){e.guest='';e.guestTitle='';e.sections.forEach(s=>s.cards=s.cards.filter(c=>c.kind==='core'));}
-      e.sections.forEach(s=>{s.id=uid();s.cards.forEach(c=>c.id=uid());});
+      e.title+=' (kopia)';
+      e.sections.forEach(s=>{s.id=uid();const ids=new Map(s.cards.map(c=>[c.id,uid()]));s.cards.forEach(c=>{if(c.alternativeOf)c.alternativeOf=ids.get(c.alternativeOf);c.id=ids.get(c.id);});});
       stopRec();data.episodes.push(e);switchEpisode(e.id);break;}
     case 'ep-del':{
       if(!ep||!confirm(`Ta bort episoden "${ep.guest||ep.title}"?`)) return;stopRec();snapshot();
       data.episodes=data.episodes.filter(x=>x!==ep);if(!data.episodes.length) data.episodes.push(emptyEpisode());
       data.activeEpisodeId=data.episodes[0].id;afterStructural('Episod borttagen');renderAll();break;}
-    case 'sec-add':snapshot();ep.sections.push({id:uid(),title:'BLOCK '+(ep.sections.length+1),cards:[]});afterStructural();break;
+    case 'sec-add':snapshot();ep.sections.push({id:uid(),title:'Nytt segment',segment:ep.sections.length+1,block:1,place:'',cards:[]});afterStructural();break;
     case 'sec-up':case 'sec-down':{const i=ep.sections.findIndex(s=>s.id===id);snapshot();moveIn(ep.sections,i,a==='sec-up'?-1:1);afterStructural();break;}
     case 'sec-del':{const s=ep.sections.find(x=>x.id===id);if(s.cards.length&&!confirm(`Ta bort "${s.title}" och ${s.cards.length} kort?`)) return;snapshot();ep.sections=ep.sections.filter(x=>x!==s);afterStructural('Sektion borttagen');break;}
-    case 'card-add':{const s=ep.sections.find(x=>x.id===id);snapshot();const c=newCard(el.dataset.kind,'');s.cards.push(c);afterStructural();
+    case 'card-add':{const s=ep.sections.find(x=>x.id===id);snapshot();const c={...newCard(el.dataset.kind,''),type:el.dataset.kind==='insert'?'Inslag':'Replik'};s.cards.push(c);afterStructural();
       const ta=$(`[data-card="${c.id}"] textarea`);if(ta){ta.focus();ta.scrollIntoView({block:'center'});}break;}
     case 'card-del':{const f=findCard(id);if(!f) break;snapshot();
       if(id===live.cardId){const n=neighbour(1)||neighbour(-1);live.cardId=n?n.id:null;live.reveal=0;}
-      f.sec.cards=f.sec.cards.filter(c=>c.id!==id);afterStructural('Kort borttaget');saveLive();break;}
+      f.sec.cards=f.sec.cards.filter(c=>c.id!==id);f.sec.cards.forEach(c=>{if(c.alternativeOf===id){delete c.alternativeOf;delete c.alternative;}});afterStructural('Kort borttaget');saveLive();break;}
     case 'card-dup':{const f=findCard(id);snapshot();const c=clone(f.card);c.id=uid();f.sec.cards.splice(f.sec.cards.indexOf(f.card)+1,0,c);afterStructural();break;}
     case 'card-up':case 'card-down':{
       const f=findCard(id),d=a==='card-up'?-1:1,cards=f.sec.cards,i=cards.indexOf(f.card);snapshot();
@@ -2130,13 +1671,9 @@ function editorAction(a,el){
     case 'import':openImport();break;
     case 'export':exportJson();break;
     case 'import-json':importJson();break;
-    case 'reset-all':if(confirm('Ersätta ALLA episoder med exempeldata? Loggarna ligger kvar tills du rensar dem. (Exportera backup först om du vill spara.)')){stopRec();snapshot();data=seedData();live=clone(DEFAULT_LIVE);ensurePos();afterStructural('Återställt');renderAll();}break;
+    case 'reset-all':if(confirm('Ersätta ALLA episoder med ett tomt manus? Loggarna ligger kvar tills du rensar dem. (Exportera backup först om du vill spara.)')){stopRec();snapshot();data=seedData();live=clone(DEFAULT_LIVE);ensurePos();afterStructural('Återställt');renderAll();}break;
     case 'imp-new':case 'imp-replace':doImport(a==='imp-replace');break;
-    case 'font-add':{const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept='.woff2,.woff,.ttf,.otf';
-      inp.onchange=async()=>{await addFontFiles([...inp.files]);const fs=$('#fontStatus');if(fs) fs.innerHTML=fontStatus();};inp.click();break;}
-    case 'font-clear':write(LS_FONTS,{faces:[]});applyFonts();try{CH&&CH.postMessage({type:'vh:fonts'});}catch(e){}{const fs=$('#fontStatus');if(fs) fs.innerHTML=fontStatus();}break;
-    case 'settings-copy':navigator.clipboard?.writeText(displayUrl()).then(()=>toast('Länk kopierad'));break;
-    case 'settings-reset':if(!confirm('Återställa visningsinställningarna till standard? Synk, parning och typsnitt behålls.')) break;
+    case 'settings-reset':if(!confirm('Återställa inställningarna till standard? Synk och parning behålls.')) break;
       settings={...clone(DEFAULT_SETTINGS),...keepMachine(settings)};saveSettings();closeModal();renderLive();broadcast();break;
   }
 }
@@ -2146,7 +1683,7 @@ let impLines=null;
 function openImport(){
   showModal(`<div class="modal-card">
     <h3>Importera manus från Google Docs</h3>
-    <p>Öppna manusfliken i Google Docs → markera allt (⌘A / Ctrl+A) → kopiera → klistra in nedan. Rubriker blir sektioner, "Core/Guest questions" sätter frågetyp, punktlistor blir kort, <b>Follow-up:</b> blir följdfråga och <b>Background:</b> blir din anteckning. ↻ markeras som återkommande. Moment- och outro-rubriker tolkas som moment respektive manus.</p>
+    <p>Klistra in hela manuset från Google Docs eller Markdown. Numrerade segment (1–8) blir sektioner, repliker blir kort och ▶️ blir inslagsmarkörer. Alternativ ligger under huvudkortet. Vid ersättning behålls loggen och kort-id:n matchas på text, sedan ordning.</p>
     <textarea id="impText" placeholder="Klistra in här…"></textarea>
     <div class="imp-sum" id="impSum"><span class="muted">Ingen text ännu.</span></div>
     <div class="row"><button class="primary" data-a="imp-new">Skapa ny episod</button><button data-a="imp-replace">Ersätt aktiv episod</button><span class="grow"></span><button data-a="modal-close">Avbryt</button></div>
@@ -2164,20 +1701,20 @@ function impParse(){const txt=$('#impText').value;if(!impLines&&!txt.trim()) ret
 function impPreview(){
   const ep=impParse(),el=$('#impSum');
   if(!ep){el.innerHTML='<span class="muted">Ingen text ännu.</span>';return;}
-  const n=allCards(ep).length;
-  el.innerHTML=`<b>${esc(ep.title||'(ingen titel)')}</b> · ${esc(ep.guest||'(ingen gäst)')} ${ep.guestTitle?'· '+esc(ep.guestTitle):''}<br>${ep.sections.length} sektioner, ${n} kort ${impLines?'(formatering från Docs)':'(ren text)'}<ul>`+
-    ep.sections.map(s=>`<li><b>${esc(s.title)}</b>: ${Object.keys(KINDS).map(k=>{const c=s.cards.filter(x=>x.kind===k).length;return c?`${c} ${KINDS[k].toLowerCase()}`:'';}).filter(Boolean).join(', ')||'tom'}</li>`).join('')+'</ul>';
+  const n=allCards(ep).filter(c=>c.kind!=='insert').length,ins=allCards(ep).filter(c=>c.kind==='insert').length;
+  el.innerHTML=`<b>${esc(ep.title||'(ingen titel)')}</b> · ${esc(ep.guest||'(ingen gäst)')} ${ep.guestTitle?'· '+esc(ep.guestTitle):''}<br>${ep.sections.length} segment, ${n} kort, ${ins} inslag ${impLines?'(formatering från Docs)':'(ren text)'}<ul>`+
+    ep.sections.map(s=>`<li><b>${esc(s.title)}</b>: ${[...CARD_TYPES,'Inslag'].map(k=>{const c=s.cards.filter(x=>x.type===k).length;return c?`${c} ${k.toLowerCase()}`:'';}).filter(Boolean).join(', ')||'tom'}</li>`).join('')+'</ul>';
 }
 function doImport(replace){
-  const ep=impParse();if(!ep||!allCards(ep).length){toast('Hittade inga frågor att importera.');return;}
+  const ep=impParse();if(!ep||!allCards(ep).length){toast('Hittade inga kort att importera.');return;}
   stopRec();snapshot();
-  if(replace){const cur=activeEp();ep.id=cur.id;data.episodes[data.episodes.indexOf(cur)]=ep;}
+  if(replace){const cur=activeEp();ep.id=cur.id;reconcileScript(cur,ep);data.episodes[data.episodes.indexOf(cur)]=ep;}
   else data.episodes.push(ep);
-  data.activeEpisodeId=ep.id;live.cardId=null;closeModal();afterStructural(`Importerade ${allCards(ep).length} kort`);renderAll();saveLive();
+  data.activeEpisodeId=ep.id;live.cardId=null;closeModal();afterStructural(`Importerade ${allCards(ep).filter(c=>c.kind!=='insert').length} kort och ${allCards(ep).filter(c=>c.kind==='insert').length} inslag`);renderAll();saveLive();
 }
 function exportJson(){
-  const blob=new Blob([JSON.stringify({app:'vardskarm',version:3,exported:new Date().toISOString(),data,settings,logs,fonts:getFonts(),brand:getBrand()},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`logsync-backup-${new Date().toLocaleDateString('sv-SE')}.json`;a.click();
+  const blob=new Blob([JSON.stringify({app:'logsync-tape',version:4,exported:new Date().toISOString(),data,settings,logs},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`logsync-tape-backup-${new Date().toLocaleDateString('sv-SE')}.json`;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function importJson(){
@@ -2185,134 +1722,24 @@ function importJson(){
   inp.onchange=async()=>{try{const j=JSON.parse(await inp.files[0].text());const d=j.data||j;
     if(!Array.isArray(d.episodes)) throw new Error('fel format');
     if(!confirm('Ersätta all nuvarande data med backupen?')) return;
-    stopRec();snapshot();data=d;if(j.settings) settings={...DEFAULT_SETTINGS,...j.settings,...keepMachine(settings)};saveSettings();if(j.logs&&typeof j.logs==='object'){logs=j.logs;saveLog();}
-    if(j.fonts&&Array.isArray(j.fonts.faces)){write(LS_FONTS,j.fonts);applyFonts();}
-    if(j.brand) saveBrand(j.brand);
+    stopRec();snapshot();data=d;if(j.settings) settings={...DEFAULT_SETTINGS,...j.settings,...keepMachine(settings),logTags:[...DEFAULT_SETTINGS.logTags]};saveSettings();if(j.logs&&typeof j.logs==='object'){logs=j.logs;saveLog();}
     if(!activeEp()) data.activeEpisodeId=data.episodes[0].id;afterStructural('Backup inläst');renderAll();
   }catch(e){toast('Kunde inte läsa filen: '+e.message);}};
   inp.click();
 }
 
-/* ---- branding i inställningarna ---- */
-let brandDraft=null;
-function renderBrandNow(){
-  const el=$('#brandNow');if(!el) return;
-  el.innerHTML=BRAND?`${logoHTML(BRAND.logo,'tile',BRAND.mono!==false)}<b>${esc(BRAND.name||'Egen branding')}</b>${BRAND.logo?`<label class="cb" style="font-size:13px"><input type="checkbox" id="brandMono" ${BRAND.mono!==false?'checked':''}> Visa logotypen i vitt</label>`:''}`:'<span class="muted">Ingen branding inlagd</span>';
-  const m=$('#brandMono');if(m) m.onchange=()=>{saveBrand({...BRAND,mono:m.checked});renderBrandNow();};
-  const fs=$('#fontStatus');if(fs) fs.innerHTML=fontStatus();
-  const ac=$('[data-s=accent]');if(ac) ac.innerHTML=accentOptions().map(([v,l])=>`<option value="${v}" ${settings.accent===v?'selected':''}>${esc(l)}</option>`).join('');
-}
-async function brandFetch(){
-  const url=$('#brandUrl').value.trim(),res=$('#brandRes');if(!res) return;
-  if(!url){toast('Skriv en webbadress först');return;}
-  res.innerHTML='<div class="muted">Hämtar branding …</div>';brandDraft=null;
-  let j;
-  try{j=await tt('/brand',{url,fonts:true});}
-  catch(e){
-    if(!document.contains(res)) return;
-    res.innerHTML=e.offline?`<div class="brand-off"><span class="warn-t">Logsync-appen är inte igång.</span> Den behövs för att läsa andra webbplatser. <button data-a="brand-start">▶ Starta Logsync-appen</button> <a href="${helperZip()}" style="color:inherit">Hämta appen</a><div id="brandMsg" class="hint">Utan appen kan du välja en logotypfil här ovanför och läsa in typsnitt längre ned.</div></div>`
-      :`<div class="warn-t">${esc(e.message)}</div>`;return;}
-  if(!document.contains(res)) return;
-  brandDraft={url:j.url,name:j.name||'',logos:(j.logos||[]).map(cleanLogo).filter(Boolean),colors:(j.colors||[]).map(c=>c.hex).filter(c=>/^#[0-9a-f]{6}$/i.test(c)),font:j.font&&j.font.faces&&j.font.faces.some(f=>f.data)?j.font:null,pick:0,accent:null,useFont:true};
-  renderBrandDraft();
-}
-function renderBrandDraft(){
-  const d=brandDraft,res=$('#brandRes');if(!d||!res) return;
-  res.innerHTML=`<div class="brand-draft">
-    <label>Namn<input id="bdName" value="${esc(d.name)}"></label>
-    <div><span class="muted">Logotyp</span><div class="bd-logos">${d.logos.map((l,i)=>`<button class="bd-logo${i===d.pick?' on':''}" data-a="bd-logo" data-i="${i}" title="${esc(l.label||'')}">${logoHTML(l,'tile',true)}</button>`).join('')||'<span class="muted">Hittade ingen logotyp. Välj en fil i stället.</span>'}${d.logos.length?`<button class="bd-logo${d.pick<0?' on':''}" data-a="bd-logo" data-i="-1">Ingen</button>`:''}</div></div>
-    <div><span class="muted">Färg på meddelanden till programledaren</span><div class="bd-colors"><button class="bd-col${!d.accent?' on':''}" data-a="bd-col" data-c="" style="background:#faf7f2" title="Vit (standard)"></button>${d.colors.map(c=>`<button class="bd-col${d.accent===c?' on':''}" data-a="bd-col" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div></div>
-    ${d.font?`<label class="cb"><input type="checkbox" id="bdFont" ${d.useFont?'checked':''}> Använd sidans typsnitt: <b>${esc(d.font.family)}</b> (${d.font.faces.map(f=>esc(f.weight)).join(', ')})</label><span class="hint">Typsnitt har ofta licensvillkor. Använd det bara om ni har rätt till det.</span>`:'<span class="muted">Hittade inget typsnitt att hämta.</span>'}
-    <div class="row"><button class="primary" data-a="bd-apply">Använd</button><button data-a="bd-cancel">Avbryt</button></div></div>`;
-  $('#bdName').oninput=e=>{d.name=e.target.value;};const bf=$('#bdFont');if(bf) bf.onchange=()=>{d.useFont=bf.checked;};
-}
-function brandApply(){
-  const d=brandDraft;if(!d) return;
-  if(!saveBrand({url:d.url,name:d.name.trim(),logo:d.pick>=0?d.logos[d.pick]:null,mono:true,colors:d.colors})) return;
-  if(d.font&&d.useFont){
-    const faces=d.font.faces.filter(f=>f.data).map(f=>({weight:f.weight,name:f.name,data:f.data}));
-    if(write(LS_FONTS,{family:d.font.family,faces})){applyFonts();try{CH&&CH.postMessage({type:'vh:fonts'});}catch(e){}}
-    else toast('Typsnittet fick inte plats i webbläsarens lagring.');
-  }
-  settings.accent=d.accent||DEFAULT_SETTINGS.accent;saveSettings();
-  brandDraft=null;$('#brandRes').innerHTML='';renderBrandNow();renderLive();broadcast();toast('Brandingen är inlagd');
-}
-function brandFile(){
-  const inp=document.createElement('input');inp.type='file';inp.accept='.svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp';
-  inp.onchange=async()=>{const f=inp.files[0];if(!f) return;let logo=null;
-    if(/svg/i.test(f.type)||/\.svg$/i.test(f.name)) logo=cleanSvg(await f.text());
-    else if(f.size<=600000){const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);});
-      const ratio=await new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalHeight?+(im.naturalWidth/im.naturalHeight).toFixed(2):1);im.onerror=()=>r(1);im.src=src;});logo=cleanLogo({kind:'img',src,ratio});}
-    if(!logo){toast('Kunde inte läsa logotypen. Använd SVG eller PNG (högst 600 kB).');return;}
-    if(saveBrand({...(BRAND||{}),logo,name:(BRAND&&BRAND.name)||f.name.replace(/\.[^.]+$/,'')})){renderBrandNow();renderLive();broadcast();}};
-  inp.click();
-}
-function brandAction(a,el){
-  switch(a){
-    case 'brand-fetch':brandFetch();return true;
-    case 'brand-file':brandFile();return true;
-    case 'brand-clear':if(BRAND&&confirm('Ta bort brandingen? Typsnittet tas bort separat längre ned.')){saveBrand(null);brandDraft=null;const r=$('#brandRes');if(r) r.innerHTML='';renderBrandNow();renderLive();broadcast();}return true;
-    case 'brand-start':startHelper($('#brandMsg')).then(ok=>{if(ok) brandFetch();});return true;
-    case 'bd-logo':if(brandDraft){brandDraft.pick=+el.dataset.i;renderBrandDraft();}return true;
-    case 'bd-col':if(brandDraft){brandDraft.accent=el.dataset.c||null;renderBrandDraft();}return true;
-    case 'bd-apply':brandApply();return true;
-    case 'bd-cancel':brandDraft=null;$('#brandRes').innerHTML='';return true;
-  }
-  return false;
-}
 
-/* ---- settings ---- */
 function showModal(html){const m=$('#modal');m.innerHTML=html;m.hidden=false;m.onclick=e=>{if(e.target===m) closeModal();};}
 function closeModal(){syncCtx=null;if(ocrRun){ocrRun.stop=true;ocrRun=null;}if(live.calib){live.calib=false;commit();}stopCam();snap=null;$('#modal').hidden=true;$('#modal').innerHTML='';}
 function openSettings(){
-  const S=settings;
-  showModal(`<div class="modal-card"><h3>Inställningar</h3>
-    <div class="set-brand">
-      <div class="row"><span class="muted" style="font-size:13px">Branding</span><span id="brandNow" class="brand-now"></span></div>
-      <div class="row"><input id="brandUrl" placeholder="Webbadress, t.ex. exempel.se" value="${esc((BRAND&&BRAND.url)||'')}" style="flex:1;min-width:200px" autocomplete="off"><button data-a="brand-fetch">Hämta från webbplats</button><button data-a="brand-file">Välj logotypfil …</button><button data-a="brand-clear" class="ghost">Ta bort</button></div>
-      <div id="brandRes"></div>
-      <span class="hint">Hämtar logotyp, färger och typsnitt från en webbplats. Det sparas bara i den här webbläsaren och följer med i backupen.</span>
-    </div>
-    <div class="set-grid">
-      <label>Textstorlek, alla kort: <b id="fsVal" style="color:var(--text)">${Math.round(S.fontScale*100)}%</b><input type="range" min="0.5" max="1.3" step="0.05" data-s="fontScale" value="${S.fontScale}"></label>
-      <label>Färg på meddelanden <select data-s="accent">${accentOptions().map(([v,l])=>`<option value="${v}" ${S.accent===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
-      <label>Språk för etiketter på värdskärmen <select data-s="hostLang"><option value="sv" ${S.hostLang==='sv'?'selected':''}>Svenska</option><option value="en" ${S.hostLang==='en'?'selected':''}>English</option></select></label>
-      <label>Programledarens namn (repliker i manus markeras) <input data-s="hostName" value="${esc(S.hostName)}" placeholder="t.ex. förnamnet i manuset"></label>
-      <label class="cb"><input type="checkbox" data-s="showNext" ${S.showNext?'checked':''}> Visa "Nästa" längst ner</label>
-      <label class="cb"><input type="checkbox" data-s="showProgress" ${S.showProgress?'checked':''}> Visa position (3 / 6)</label>
-      <label>Tidskod överst på värdskärmen <select data-s="tcMode"><option value="camera" ${S.tcMode==='camera'?'selected':''}>Kamerans tidskod (synkad)</option><option value="timer" ${S.tcMode==='timer'?'selected':''}>Inspelningstid (styrs med T)</option><option value="clock" ${S.tcMode==='clock'?'selected':''}>Klockslag</option><option value="off" ${S.tcMode==='off'?'selected':''}>Av</option></select></label>
-      <label class="cb"><input type="checkbox" data-s="previewFollowUp" ${S.previewFollowUp?'checked':''}> Visa följdfrågan litet under frågan direkt</label>
-      <label class="cb"><input type="checkbox" data-s="syncOnRec" ${S.syncOnRec?'checked':''}> Öppna tidskodssynk vid varje REC</label>
-      <label class="cb"><input type="checkbox" data-s="animations" ${S.animations?'checked':''}> Animerade övergångar</label>
-      <label class="cb"><input type="checkbox" data-s="showMark" ${S.showMark?'checked':''}> Visa logotypen i hörnet</label>
-      <label class="cb"><input type="checkbox" data-s="mirror" ${S.mirror?'checked':''}> Spegelvänd värdskärm (prompterglas)</label>
-      <label>Meddelanden försvinner efter (sek, 0 = tills Rensa) <input type="number" min="0" max="120" data-s="cueSeconds" value="${S.cueSeconds}"></label>
-      <label class="full">Snabbmeddelanden – ett per rad (max 9, tangent 1–9)<textarea data-s="cues">${esc(S.cues.join('\n'))}</textarea></label>
-      <label class="full">Loggknappar – en per rad (max 9, Shift + 1–9)<textarea data-s="logTags">${esc(S.logTags.join('\n'))}</textarea></label>
-      <div class="full set-font"><span class="muted">Typsnitt på värdskärmen</span><div class="row"><button data-a="font-add">Välj typsnittsfiler …</button><button data-a="font-clear" class="ghost">Ta bort</button><span id="fontStatus" class="hint" style="flex:1">${fontStatus()}</span></div>
-        <span class="hint">Välj alla vikter på en gång (.woff2, .ttf eller .otf). Filerna sparas bara i den här webbläsaren och följer med i backupen.</span></div>
-      <label class="full">Länk till värdskärmen (om du vill öppna den manuellt i annan flik)<div class="row"><input readonly value="${esc(displayUrl())}" style="flex:1"><button data-a="settings-copy">Kopiera</button></div></label>
-    </div>
-    <div class="row"><button data-a="settings-reset" class="danger">Återställ standard</button><span class="grow"></span><button class="primary" data-a="modal-close">Klar</button></div></div>`);
-  $('#modal .modal-card').addEventListener('input',e=>{
-    const el=e.target,k=el.dataset.s;if(!k) return;
-    let v=el.type==='checkbox'?el.checked:el.value;
-    if(k==='fontScale'||k==='cueSeconds') v=+v;
-    if(k==='cues'||k==='logTags') v=el.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,9);
-    settings[k]=v;saveSettings();ensurePos();renderLive();broadcast();
-    if(k==='fontScale'&&$('#fsVal')) $('#fsVal').textContent=Math.round(v*100)+'%';
-  });
-  $('#brandUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();brandFetch();}});
-  renderBrandNow();
+  showModal(`<div class="modal-card"><h3>Inställningar</h3><label class="cb"><input id="syncOnRecSetting" type="checkbox" ${settings.syncOnRec?'checked':''}>Öppna tidskodssynk vid varje REC</label><p>Shift+1: Bra tagning (★)<br>Shift+2: Omtag – börjar nästa tagning<br>Shift+3: Alternativ tagning<br>Shift+4: Slask – till binen Slask</p><p class="hint">Följdfråga är en korttyp i manuset.</p><div class="row"><button data-a="settings-reset">Återställ standard</button><button data-a="modal-close">Klar</button></div></div>`);
+  $('#syncOnRecSetting').onchange=e=>{settings.syncOnRec=e.target.checked;saveSettings();};
 }
 
 /* ---- boot ---- */
 // Publicerad på https: en service worker sparar appen så att den startar utan nät. Lokalt (file://) behövs den inte.
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
-loadBrand();applyFonts();
-if(document.fonts) document.fonts.addEventListener('loadingdone',()=>refitStages());
-if(MODE==='display') initDisplay();
-else if(MODE==='phone') initPhone();
+if(MODE==='phone') initPhone();
 else{load();initOperator();}
 </script>
 </body>

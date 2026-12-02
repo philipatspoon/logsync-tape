@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Logsync – menyradsapp. Startar transkriberingstjänsten; Stäng av stänger den."""
+"""Logsync Tape – menyradsapp. Startar transkriberingstjänsten; Stäng av stänger den."""
 import os, shutil, subprocess, sys, threading
 from pathlib import Path
 
@@ -7,11 +7,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 import rumps
 import logsync_helper as H
 
-DEFAULT_URL = os.environ.get("LOGSYNC_APP_URL", "https://philipatspoon.github.io/logsync/")
-LOG = Path.home() / "Library/Logs/Logsync.log"
+DEFAULT_URL = os.environ.get("LOGSYNC_TAPE_APP_URL", "https://philipatspoon.github.io/logsync-tape/")
+LOG = Path.home() / "Library/Logs/LogsyncTape.log"
 MODEL = "mlx-community/whisper-large-v3-turbo"
-SUPPORT = Path.home() / "Library/Application Support/Logsync"   # allt appen laddar ner ligger här
-APPS = [Path.home() / "Applications/Logsync.app", Path("/Applications/Logsync.app")]
+SUPPORT = Path.home() / "Library/Application Support/Logsync Tape"   # allt appen laddar ner ligger här
+APPS = [Path.home() / "Applications/Logsync Tape.app", Path("/Applications/Logsync Tape.app")]
 
 
 def folder_size(p):
@@ -33,21 +33,21 @@ def gb(n):
 
 class App(rumps.App):
     def __init__(self):
-        super().__init__("LS", quit_button=None)
+        super().__init__("LST", quit_button=None)
         self.status = rumps.MenuItem("Startar …")
         self.storage = rumps.MenuItem("Lagring: räknar …")
         self.cancel_item = rumps.MenuItem("Avbryt transkribering", callback=self.cancel)
         self.menu = [self.status, self.cancel_item, None,
-                     rumps.MenuItem("Öppna Logsync", callback=self.open_app),
+                     rumps.MenuItem("Öppna Logsync Tape", callback=self.open_app),
                      rumps.MenuItem("Visa logg", callback=self.show_log), None,
                      self.storage, rumps.MenuItem("Visa i Finder", callback=self.show_folder),
-                     rumps.MenuItem("Avinstallera Logsync …", callback=self.uninstall), None,
+                     rumps.MenuItem("Avinstallera Logsync Tape …", callback=self.uninstall), None,
                      rumps.MenuItem("Stäng av", callback=self.stop)]
         self.ready = False
         try:
             self.srv = H.serve()
         except OSError:
-            rumps.alert("Logsync", "Tjänsten körs redan (port 47811 är upptagen).")
+            rumps.alert("Logsync Tape", "Tjänsten körs redan (port 47812 är upptagen).")
             sys.exit(0)
         H.ON_QUIT = lambda: rumps.quit_application()
         threading.Thread(target=self.prepare, daemon=True).start()
@@ -66,18 +66,18 @@ class App(rumps.App):
             self.status.title = f"⚠ {e}"
 
     def measure(self):
-        self.storage.title = f"Lagring: {gb(folder_size(SUPPORT))} (modell, Python och paket)"
+        self.storage.title = f"Lagring: {gb(folder_size(SUPPORT))} (Python och paket; modellen delas)"
 
     def show_folder(self, _):
         subprocess.run(["open", str(SUPPORT)])
 
     def uninstall(self, _):
         if H.JOB.get("state") == "running":
-            rumps.alert("Logsync", "En transkribering pågår. Vänta tills den är klar.")
+            rumps.alert("Logsync Tape", "En transkribering pågår. Vänta tills den är klar.")
             return
         size = gb(folder_size(SUPPORT))
-        if not rumps.alert("Avinstallera Logsync",
-                           f"Tar bort Logsync-appen, Whisper-modellen och allt den har laddat ner ({size}).\n\n"
+        if not rumps.alert("Avinstallera Logsync Tape",
+                           f"Tar bort Logsync Tape-appen och dess Python-paket; den delade Whisper-modellen behålls ({size}).\n\n"
                            "Manus, loggar och transkript i webbläsaren påverkas inte, och inte heller "
                            "transkriptfilerna bredvid dina kamerafiler.",
                            ok="Avinstallera", cancel="Avbryt"):
@@ -87,7 +87,7 @@ class App(rumps.App):
             shutil.rmtree(app, ignore_errors=True)
         LOG.unlink(missing_ok=True)
         left = [str(a) for a in APPS if a.exists()]
-        rumps.alert("Logsync är avinstallerat",
+        rumps.alert("Logsync Tape är avinstallerat",
                     "Allt är borttaget." if not left else
                     "Allt är borttaget utom " + ", ".join(left) + ". Dra den till papperskorgen i Finder.")
         rumps.quit_application()
@@ -100,26 +100,26 @@ class App(rumps.App):
         j = H.JOB
         self.cancel_item.set_callback(self.cancel if j.get("state") == "running" else None)
         if j.get("state") == "running":
-            self.title = f"LS {round(j.get('pct') or 0)} %"
+            self.title = f"LST {round(j.get('pct') or 0)} %"
             self.status.title = j.get("msg") or "Transkriberar …"
         else:
-            self.title = "LS"
+            self.title = "LST"
             if self.ready:
-                self.status.title = "Redo – styrs från Logsync i webbläsaren" if j.get("state") != "error" else f"⚠ {j.get('msg')}"
+                self.status.title = "Redo – styrs från Logsync Tape i webbläsaren" if j.get("state") != "error" else f"⚠ {j.get('msg')}"
 
     def open_app(self, _):
         url = H.PAGE_FILE.read_text().strip() if H.PAGE_FILE.exists() else DEFAULT_URL
         if url:
             subprocess.run(["open", url])
         else:
-            rumps.alert("Logsync", "Öppna Logsync i Chrome en gång medan appen körs, så kommer den ihåg adressen.")
+            rumps.alert("Logsync Tape", "Öppna Logsync Tape i Chrome en gång medan appen körs, så kommer den ihåg adressen.")
 
     def show_log(self, _):
         subprocess.run(["open", "-a", "Console", str(LOG)])
 
     def stop(self, _):
         if H.JOB.get("state") == "running" and not rumps.alert(
-                "Logsync", "En transkribering pågår. Stäng av ändå?", ok="Stäng av", cancel="Avbryt"):
+                "Logsync Tape", "En transkribering pågår. Stäng av ändå?", ok="Stäng av", cancel="Avbryt"):
             return
         rumps.quit_application()
 

@@ -1,49 +1,28 @@
-LOGSYNC-APPEN
+LOGSYNC TAPE – HJÄLPAPP FÖR MAC
 
-En liten menyradsapp för Mac som gör det Logsync i webbläsaren inte kan göra själv:
-  - transkriberar kamerafiler med kamerans tidskod
-  - hämtar branding (logotyp, färger, typsnitt) från en webbplats
+Transkriberar kamerafiler med kamerans tidskod. Kräver Apple silicon och macOS 13+.
 
-Installera (rekommenderas)
-Kör i Terminal:
-    curl -fsSL https://philipatspoon.github.io/logsync/install.sh | bash
-Appen byggs då på datorn och hamnar i Program-mappen i din hemmapp. Det fungerar
-även på datorer där IT bara tillåter appar från App Store och kända utvecklare.
+Öppna Logsync Tape.app en gång i Finder. Menyraden visar LST.
+Första starten hämtar Python, paket och eventuell saknad Whisper-modell.
+Därefter styrs transkriberingen från Logsync Tape → Exportera logg → Transkript.
+Välj kamerafil, ange talarnamn för ljudkanalerna och välj Transkribera.
 
-Eller för hand
-1. Lägg Logsync.app i mappen Program.
-2. Öppna den. macOS stoppar den första gången eftersom den inte är signerad:
-   Systeminställningar → Integritet och säkerhet → längst ned "Öppna ändå".
-3. "LS" dyker upp i menyraden. Första starten laddar ner Python-paket och
-   Whisper-modellen (ca 1,6 GB). Menyn visar "Förbereder …" tills den är "Redo".
-   Brandinghämtningen fungerar direkt, även medan modellen laddas ner.
+Port: 127.0.0.1:47812
+URL-schema: logsync-tape://start
+Logg: ~/Library/Logs/LogsyncTape.log
+Python/paket: ~/Library/Application Support/Logsync Tape
+Delad Whisper-modell: ~/Library/Application Support/Logsync/models
 
-Sedan
-- Starta och stänga av sköts från Logsync i webbläsaren (Exportera logg → Transkript,
-  eller Inställningar → Branding), eller från LS-menyn i menyraden → Stäng av.
-- Inget körs i bakgrunden när appen är avstängd.
-- Använd Chrome. Chrome frågar en gång om sidan får ansluta till enheter
-  på den här datorn. Tillåt det.
+Avinstallera via LST-menyn. Tapes app och egna paket tas bort.
+Den delade Whisper-modellen, originalets app och webbläsarens manus/loggar behålls.
+Ingen modell flyttas från originalets cache.
 
-Transkribering
-Kanal 1 = värdens mygga, kanal 2 = gästens (ändras i Logsync).
-Resultatet läses in i loggen och sparas även bredvid kamerafilen:
-<Gäst>_transkript.md och <Gäst>_transkript.json
+Pages-adressen https://philipatspoon.github.io/logsync-tape/ är ännu inte publicerad.
+Starta webbsidan lokalt enligt README.md i repot. Hjälpappen minns sidans adress.
 
-Lagring och avinstallation
-Allt appen laddar ner – Whisper-modellen (ca 1,6 GB), Python och paketen (ca 1,5 GB) –
-ligger i en enda mapp: ~/Library/Application Support/Logsync
-LS-menyn visar hur mycket den tar. "Avinstallera Logsync …" i samma meny tar bort
-appen och hela mappen. Manus, loggar och transkript påverkas inte.
+Felsökning från repots rot:
+  bash "helper/Logsync Tape.app/Contents/Resources/run.sh"
+  tail -n 30 ~/Library/Logs/LogsyncTape.log
 
-Säkerhet
-Appen lyssnar bara på den egna datorn (127.0.0.1:47811) och svarar bara
-Logsync-sidan. Vilka adresser som räknas dit står överst i
-Contents/Resources/logsync_helper.py (ALLOWED_ORIGINS).
-
-Felsökning
-- LS-menyn → Visa logg, eller i Terminal:  tail -n 30 ~/Library/Logs/Logsync.log
-- Startar den inte alls: kör den direkt i Terminal, så syns eventuella fel:
-    bash /Applications/Logsync.app/Contents/Resources/run.sh
-- Stoppar macOS appen vid första öppningen, ta bort nedladdningsmärkningen:
-    xattr -dr com.apple.quarantine /Applications/Logsync.app
+Tjänsten kräver headern X-Logsync-Tape och tillåtet ursprung.
+Tillåtna ursprung finns i Contents/Resources/logsync_helper.py.

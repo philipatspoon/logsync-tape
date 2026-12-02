@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
-Logsync – lokal hjälptjänst.
+Logsync Tape – lokal hjälptjänst.
 
-Startas av menyradsappen och lyssnar på 127.0.0.1:47811. Logsync i webbläsaren
+Startas av menyradsappen och lyssnar på 127.0.0.1:47812. Logsync Tape i webbläsaren
 pratar med den för det en webbsida inte kan göra själv:
   - transkribera kamerafiler (välja fil, starta, följa förloppet, hämta resultatet)
-  - hämta branding (logotyp, färger, typsnitt) från en webbplats
 
 Lyssnar bara på den egna datorn och svarar bara de sidor som står i ALLOWED_ORIGINS.
 """
@@ -15,19 +14,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import transkribera as T
-import branding as B
 
 VERSION = "2"
-PORT = int(os.environ.get("LOGSYNC_PORT", "47811"))
-# Sidor som får prata med tjänsten. Lägg till din egen adress här om du kör Logsync från en annan plats.
+PORT = int(os.environ.get("LOGSYNC_TAPE_PORT", "47812"))
+# Sidor som får prata med tjänsten. Lägg till din egen adress här om du kör Logsync Tape från en annan plats.
 ALLOWED_ORIGINS = ["https://philipatspoon.github.io"]
 # Dessutom: sidor på den egna datorn (localhost) och lokala filer (file:// skickar ursprunget "null").
 ALLOWED = re.compile(r"^(%s|http://(localhost|127\.0\.0\.1)(:\d+)?|null)$" % "|".join(map(re.escape, ALLOWED_ORIGINS)), re.I)
 
 JOB = {"id": None, "state": "idle"}
 ON_QUIT = None  # sätts av menyradsappen
-SUPPORT = Path.home() / "Library/Application Support/Logsync"
-PAGE_FILE = SUPPORT / "app_url.txt"  # Logsyncs adress i webbläsaren, lärs in när sidan ansluter
+SUPPORT = Path.home() / "Library/Application Support/Logsync Tape"
+PAGE_FILE = SUPPORT / "app_url.txt"  # Logsync Tapes adress i webbläsaren, lärs in när sidan ansluter
 
 
 def remember_page(url):
@@ -161,7 +159,7 @@ class H(BaseHTTPRequestHandler):
         if o and ALLOWED.match(o):
             self.send_header("Access-Control-Allow-Origin", o)
             self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Logsync, X-Logsync-Page")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Logsync-Tape, X-Logsync-Tape-Page")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header("Access-Control-Allow-Private-Network", "true")
 
@@ -176,10 +174,10 @@ class H(BaseHTTPRequestHandler):
 
     def _guard(self):
         # Kräver egen header (tvingar fram CORS-preflight) och tillåtet ursprung
-        if not self._origin_ok() or self.headers.get("X-Logsync") != "1":
+        if not self._origin_ok() or self.headers.get("X-Logsync-Tape") != "1":
             self._send(403, {"error": "forbidden"})
             return False
-        remember_page(self.headers.get("X-Logsync-Page"))
+        remember_page(self.headers.get("X-Logsync-Tape-Page"))
         return True
 
     def do_OPTIONS(self):
@@ -217,13 +215,6 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"ok": True, "state": JOB.get("state")})
             cancel()
             return self._send(200, {"ok": True, "state": "cancelling"})
-        if self.path == "/brand":  # hämta branding från en webbplats
-            try:
-                return self._send(200, B.fetch_brand(body.get("url"), want_fonts=body.get("fonts", True)))
-            except B.BrandError as e:
-                return self._send(422, {"error": str(e)})
-            except Exception as e:
-                return self._send(500, {"error": f"Kunde inte läsa sidan ({e})"})
         if self.path == "/pick":
             paths = pick_files()
             try:
@@ -268,5 +259,5 @@ def serve():
 
 
 if __name__ == "__main__":
-    print(f"Logsync-tjänsten lyssnar på http://127.0.0.1:{PORT}", flush=True)
+    print(f"Logsync Tape-tjänsten lyssnar på http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

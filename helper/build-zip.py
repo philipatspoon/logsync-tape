@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Packar helper/Logsync.app och LÄS MIG.txt till Logsync-app.zip i repots rot.
+"""Packar helper/Logsync Tape.app och LÄS MIG.txt till Logsync-Tape-app.zip i repots rot.
 Kör efter varje ändring i helper/:   python3 helper/build-zip.py
 Zip-filen blir identisk varje gång (fasta tider), så git visar bara verkliga ändringar."""
 import pathlib, sys, zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parent / "Logsync-app.zip"
+OUT = HERE.parent / "Logsync-Tape-app.zip"
 
 
 def entries():
-    files = sorted(p for p in (HERE / "Logsync.app").rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store")
+    files = sorted(p for p in (HERE / "Logsync Tape.app").rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store")
     return [(p.relative_to(HERE).as_posix(), p) for p in files] + [("LÄS MIG.txt", HERE / "LÄS MIG.txt")]
 
 
@@ -36,5 +36,5 @@ def in_sync(out=OUT):
 
 if __name__ == "__main__":
     if "--check" in sys.argv:
-        sys.exit(0 if in_sync() else "Logsync-app.zip stämmer inte med helper/. Kör: python3 helper/build-zip.py")
+        sys.exit(0 if in_sync() else "Logsync-Tape-app.zip stämmer inte med helper/. Kör: python3 helper/build-zip.py")
     print("Skrev", build().name, "med", len(entries()), "filer")

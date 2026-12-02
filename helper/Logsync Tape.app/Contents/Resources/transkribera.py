@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Logsync – transkribera kamerafiler (MXF/MOV/MP4) med kamerans tidskod.
+Logsync Tape – transkribera kamerafiler (MXF/MOV/MP4) med kamerans tidskod.
 
   python3 transkribera.py KLIPP.MXF [fler filer …] --kanaler "1=Värd,2=Gäst"
 
@@ -177,7 +177,7 @@ def process(path, names, model, lang, margin, keep_tmp, progress=None):
     print(f"• {path.name}: start {info['start_tc']} · {fps:g} fps · {info['duration']/60:.1f} min · "
           f"{len(info['channels'])} ljudkanaler · använder " + ", ".join("K%d=%s" % (c["n"], names[c["n"]]) for c in chans))
 
-    tmp = Path(tempfile.mkdtemp(prefix="logsync_"))
+    tmp = Path(tempfile.mkdtemp(prefix="logsync_tape_"))
     try:
         return _process(path, names, model, lang, margin, keep_tmp, say, info, fps, nom, start, chans, tmp)
     finally:
@@ -256,7 +256,7 @@ def ensure_ffmpeg():
         import static_ffmpeg
         static_ffmpeg.add_paths()
     except ImportError:
-        sys.exit("Hittar inte ffmpeg. Starta Logsync-appen en gång så hämtas det, eller installera ffmpeg.")
+        sys.exit("Hittar inte ffmpeg. Starta Logsync Tape-appen en gång så hämtas det, eller installera ffmpeg.")
 
 
 def main():
