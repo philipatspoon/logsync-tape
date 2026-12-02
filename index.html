@@ -284,6 +284,10 @@ body.mode-phone{overflow:auto}
 .sc-spk{display:inline-block;min-width:68px;margin-right:8px;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
 .sc-line.loose{border-left-color:#e8a33d;color:#e9d3b0}
 .sc-flag{margin-left:8px;font-size:11px;padding:1px 6px;border-radius:9px;background:#4a3818;color:#f1b85a;vertical-align:2px}
+.sc-insert{margin:10px 0;padding:8px 12px;border:1px dashed #5a6b85;border-radius:6px;color:#a8ceff;font-size:15px}.sc-insert small{display:block;font-size:11px;color:var(--muted)}
+.sc-visual{margin:6px 0;padding:4px 10px;font-size:13px;color:var(--muted);font-style:italic}
+.sc-line.pa{border-left-color:#5b8fd8;background:rgba(91,143,216,.08)}
+.sc-pa{display:inline-block;margin-right:8px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#21324a;color:#8fb8f0;vertical-align:2px}
 .sc-empty{font-style:italic;color:var(--muted)}
 .sc-note{margin-top:10px;font-size:13px;color:var(--muted)}
 .take-label{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
@@ -471,7 +475,18 @@ function parseScript(lines){
   }
   return ep;
 }
-const CARD_TYPES=['Intro','Påa','Ava','Eftersamtal','Del','Avrundning','Extrapåa','Alternativ'];
+const CARD_TYPES=['Intro','Påa','Eftersamtal','Del','Avrundning','Extrapåa','Alternativ'];
+// Rader i ett kort: ▶️ = inslag som läggs in i efterhand, 🖼️ = bild som visas under samtalet.
+// Påa = repliken närmast före ett inslag, eller en rad som uttryckligen börjar med "Påa:".
+const INSERT_RX=/^▶/u,VISUAL_RX=/^🖼/u;
+function lineKinds(text){
+  const L=String(text||'').split('\n'),k=L.map(l=>INSERT_RX.test(l)?'insert':VISUAL_RX.test(l)?'visual':/^Påa\s*:/i.test(l)||/\bPåa film\.?\s*$/i.test(l)?'pa':'line');
+  L.forEach((l,i)=>{if(k[i]!=='insert')return;let j=i-1;while(j>=0&&k[j]==='visual')j--;
+    if(j>=0&&k[j]==='line'&&!(!SPEAKER_RX.test(L[j])&&/påa/i.test(L[j])))k[j]='pa';});
+  return k;
+}
+function insertLines(c){return String(c?.text||'').split('\n').filter(l=>INSERT_RX.test(l));}
+function paLines(c){const L=String(c?.text||'').split('\n'),k=lineKinds(c?.text);return L.filter((l,i)=>k[i]==='pa');}
 const cleanScript=s=>String(s||'').replace(/^#{1,6}\s*/, '').replace(/\*\*/g,'').trim();
 // Repliker och partier utan exakt manus: improviseras, svaras fritt eller är platshållare.
 const LOOSE_RX=/Exempel på svarsområden|TBA|osv\s+osv|bla\s+bla|\[fråga\]|på sitt eget sätt|svarar som .* vill|xxxx|berättar om|Kom gärna in på/i;
@@ -503,28 +518,31 @@ function joinSpeakerLines(rows){
 // vid delsegment (3B, 4 a., (5c)), vid ett alternativ och för varje extrapåa.
 function parseNumberedScript(lines){
   const ep={id:uid(),title:'Nytt manus',guest:'',guestTitle:'',blockPlan:'',sections:[]};
-  let sec=null,cur=null,sub='',afterInsert=null,altLabel=null;
+  let sec=null,cur=null,sub='',altLabel=null;
   const segType=()=>{const t=sec.title;return sec.extra?'Extrapåa':/eftersamtal/i.test(t)?'Eftersamtal':/påa/i.test(t)?'Påa':/välkomna|intro/i.test(t)?'Intro':/avrundning|call to action/i.test(t)?'Avrundning':'Del';};
   const start=()=>{
     const c={...newCard('script',''),type:segType(),subsegment:sub,title:''};
     if(altLabel!=null&&cur&&cur.kind==='script'){c.type='Alternativ';c.alternativeOf=cur.alternativeOf||cur.id;c.alternative=true;c.title=shortTitle(altLabel)||'Alternativ';}
-    else if(afterInsert){c.type='Ava';c.title='efter '+lcFirst(shortTitle(afterInsert,34));}
-    sec.cards.push(c);cur=c;afterInsert=null;altLabel=null;return c;
+    sec.cards.push(c);cur=c;altLabel=null;return c;
   };
   const push=t=>{if(!cur||cur.kind!=='script'||altLabel!=null)start();cur.text+=(cur.text?'\n':'')+t;};
-  const newSec=(segment,title,extra)=>{sec={id:uid(),segment,title,block:1,place:'',cards:[]};if(extra)sec.extra=true;ep.sections.push(sec);cur=null;sub='';afterInsert=null;altLabel=null;};
+  const newSec=(segment,title,extra)=>{sec={id:uid(),segment,title,block:1,place:'',cards:[]};if(extra)sec.extra=true;ep.sections.push(sec);cur=null;sub='';altLabel=null;};
   for(const raw of joinSpeakerLines(lines.flatMap(l=>String(l.text||'').split('\n').map(text=>({...l,text}))))){
     let t=cleanScript(raw.text);if(!t)continue;
     const head=t.match(/^([1-8])[.)]\s+(.+)/);
     if(head){newSec(+head[1],head[2].trim(),false);continue;}
     if(!sec){if(raw.type==='h1')ep.title=t.replace(/\s+\(från Google Docs.*$/i,'');continue;}
+    if(/^<?\[?https?:\/\//.test(t)||/^\[[^\]]*\]\(https?:/.test(t)||/^<!--/.test(t))continue;
     if(/^Extra påor\/avor/i.test(t)){newSec(null,'Extra påor/avor',true);continue;}
     if(/^▶/u.test(t)){
-      const scripts=sec.cards.filter(c=>c.kind==='script'&&!c.alternativeOf);
-      if(cur&&cur.kind==='script'&&!cur.alternativeOf&&scripts.length>1&&cur.text.split('\n').length<=2&&cur.type!=='Påa'){cur.type='Påa';cur.title='till '+lcFirst(shortTitle(t,34));}
-      sec.cards.push({...newCard('insert',t),type:'Inslag',subsegment:sub});cur=null;afterInsert=t;altLabel=null;continue;
+      t=t.replace(/\s*<?https?:\/\/\S+>?/g,'').replace(/\s*Här finns videomaterialet.*$/i,'').trim();
+      // Bild eller grafik som visas under samtalet: inget inslag, ingen påa.
+      if(/^▶️?\s*(?:ev\.?\s*)?(?:visa|bild)/iu.test(t))t=t.replace(/^▶️?\s*/u,'🖼️ ');
+      // Inslag efter ett alternativ hör till huvudkortet; alternativet blir en alternativ påa.
+      if(cur?.alternativeOf&&!/^🖼/u.test(t)){cur.title='påa: '+shortTitle(String(cur.text.split('\n').at(-1)||'').replace(/^[^:]{1,40}:\s*/,''),36);cur=sec.cards.find(c=>c.id===cur.alternativeOf)||cur;}
+      (cur||start()).text+=((cur.text?'\n':'')+t);altLabel=null;continue;
     }
-    if(/^🖼/u.test(t)){const c=cur||start();c.background=(c.background?c.background+'\n':'')+t.replace(/^🖼️?\s*/u,'');continue;}
+    if(/^🖼/u.test(t)){(cur||start());cur.text+=(cur.text?'\n':'')+t;continue;}
     if(/^Alternativ\b/i.test(t)&&cur){altLabel=t.replace(/:\s*$/,'');continue;}
     const sm=t.match(/^(?:\((\d+\s*[a-z])\)|(\d+\s*[a-z])\.?)(?=\s|$)\s*/i);
     if(sm){sub=(sm[1]||sm[2]).replace(/\s/g,'').toUpperCase();t=t.slice(sm[0].length).trim();cur=null;if(!t){start();continue;}start();cur.text=t;continue;}
@@ -532,7 +550,12 @@ function parseNumberedScript(lines){
     if(sec.extra){cur=null;start();cur.text=t;cur.title=shortTitle(t,40);cur=null;continue;}
     push(li?'• '+t:t);
   }
-  for(const s of ep.sections){const first=s.cards.find(c=>c.kind==='script'&&!c.alternativeOf);if(first&&!first.title){const t=shortTitle(s.title),stripped=/^(Påa|Eftersamtal)$/.test(first.type)?t.replace(new RegExp('^'+first.type+'\\s+','i'),''):t;first.title=stripped?stripped.charAt(0).toLocaleUpperCase('sv-SE')+stripped.slice(1):t;}}
+  for(const s of ep.sections){
+    s.cards.forEach((c,i)=>{if(c.kind!=='script'||c.alternativeOf||s.extra)return;const first=s.cards.find(x=>x.kind==='script'&&!x.alternativeOf)===c;if(first)return;
+      const L=c.text.split('\n'),spoken=L.filter(l=>!INSERT_RX.test(l)&&!VISUAL_RX.test(l)),ins=L.filter(l=>INSERT_RX.test(l));
+      if(ins.length&&spoken.length<=2){c.type='Påa';c.title='till '+lcFirst(shortTitle(ins[0],34));}
+      else{c.type='Del';c.title=c.title||shortTitle(String(spoken[0]||'').replace(/^[^:]{1,40}:\s*/,''),40);}});
+    const first=s.cards.find(c=>c.kind==='script'&&!c.alternativeOf);if(first&&!first.title){const t=shortTitle(s.title),stripped=/^(Påa|Eftersamtal)$/.test(first.type)?t.replace(new RegExp('^'+first.type+'\\s+','i'),''):t;first.title=stripped?stripped.charAt(0).toLocaleUpperCase('sv-SE')+stripped.slice(1):t;}}
   return ep;
 }
 // Blockplan: "1: 1 2 3 | 2: 5 6 4 | 3: 7 | 4: 8 3B extra". Sätter block och inspelningsordning inom blocket.
@@ -1306,7 +1329,7 @@ function buildMarkdown(targetLen){
   const out=[`# Grovklippsunderlag – ${ep.title}`,'',`- **Tidskod:** ${settings.tcSync?'kamerans tidskod':'datorns klocka – INTE synkad mot kameran'}, ${settings.fps} fps`, '- **Ordning i underlaget:** programordning. Inspelningsblock: 1 → 2 → 3 → 4.'];
   if(targetLen)out.push(`- **Mållängd:** ${targetLen}`);
   out.push('','## Instruktion till Claude','',
-    'Du hjälper till att klippa ett program inspelat i delar. Manuset består av segment 1–8. Varje kort är en tagningsenhet – det som spelas in i ett svep (intro, påa, ava efter ett inslag, eftersamtal, extrapåa) – med typ, inspelningsblock och tagning. Rader märkta "Från:" visar var operatören såg att en tagning började i manuset. Fria partier är ställen utan exakt manus (följdfrågor, fria svar). Alternativ hör till samma huvudkort och är valbara versioner.',
+    'Du hjälper till att klippa ett program inspelat i delar. Manuset består av segment 1–8. Varje kort är en programpunkt som spelas in i ett svep (intro, påa, eftersamtal, del, extrapåa) med typ, inspelningsblock och tagning. Inslag (▶) som visas mitt i ett samtal ligger kvar i samma kort och läggs in i efterhand; repliken närmast före ett inslag är dess påa. Rader märkta "Från:" visar var operatören såg att en tagning började i manuset. Fria partier är ställen utan exakt manus (följdfrågor, fria svar). Alternativ hör till samma huvudkort och är valbara versioner.',
     '', '**Steg 1 – Kontrollera synk.** '+(TR?'Transkriptet har kamerans tidskod. Synk behövs inte om kamerafilens och loggens tidskod överensstämmer; kontrollera filernas starttider.':'Synka transkriptet mot kamerans tidskod med minst två tydliga repliker eller omtag. Redovisa ankarpunkterna och förskjutningen per fil.'),
     '', '**Steg 2 – Tagningar.** Gör en tabell per segment i programordning: kort/typ, block, tagning, IN, OUT, vald (★), alternativ, följdfrågor och kommentarer. Omtag börjar en ny tagning för kortet. ★ är operatörens val av tagning, inte ett automatiskt kvalitetsomdöme. Kontrollera start och slut mot transkriptet. Operatörens kortbyte kan ske före eller efter den faktiska repliken. IN/OUT nedan är logggränser, inte färdiga klippunkter. Rader utanför REC är anteckningar, inte inspelat material.',
     '', '**Steg 3 – Grovklipp.** Bygg i programordning 1–8, oavsett inspelningsordning. Föreslå val bland tagningarna med ★ som utgångspunkt. Bevara alternativ och oskriptade följdfrågor som separata val. Inslag markerade ▶️ läggs in i efterhand på sin plats. Hitta inte på innehåll eller tidskoder; flagga saknat material och osäkerheter. Transkriptet är facit för replikerna. Taggar kan vara loggade några sekunder efter det de avser.',
@@ -1320,7 +1343,7 @@ function buildMarkdown(targetLen){
     for(const c of s.cards){
       if(c.kind==='insert'){out.push(`| ${md(c.text)} | – | – | – | – | – | – | läggs in i efterhand |`);continue;}
       const entries=E.filter(e=>e.cardId===c.id),rs=ranges.filter(r=>r.cardId===c.id);
-      const details=t=>[c.alternativeOf?'Alternativ till '+cardSummary(s.cards.find(x=>x.id===c.alternativeOf)||{text:'borttaget huvudkort'}):'',looseLines(c).length?'Fria partier utan exakt manus: '+looseLines(c).join(' / '):'',c.followUp?'Följdfråga: '+c.followUp:'',c.background,...entries.filter(e=>(t==null||e.take===t)&&['tag','note','reveal'].includes(e.kind)).map(e=>`${e.tc} (${e.rec?'K'+e.clip:'utanför REC'}) ${ref(e)} ${event(e)}`)].filter(Boolean).join(' / ');
+      const details=t=>[c.alternativeOf?'Alternativ till '+cardSummary(s.cards.find(x=>x.id===c.alternativeOf)||{text:'borttaget huvudkort'}):'',paLines(c).length?'Påa: '+paLines(c).join(' / '):'',insertLines(c).length?'Inslag (läggs in i efterhand): '+insertLines(c).map(l=>l.replace(/^▶️?\s*/u,'')).join(' / '):'',looseLines(c).length?'Fria partier utan exakt manus: '+looseLines(c).join(' / '):'',c.followUp?'Följdfråga: '+c.followUp:'',c.background,...entries.filter(e=>(t==null||e.take===t)&&['tag','note','reveal'].includes(e.kind)).map(e=>`${e.tc} (${e.rec?'K'+e.clip:'utanför REC'}) ${ref(e)} ${event(e)}`)].filter(Boolean).join(' / ');
       if(rs.length)rs.forEach(r=>out.push(`| ${md(cardSummary(c))} | ${r.block??blockOf(c,s)} | ${s.segment||'–'}·T${r.take} (K${r.clip}) | ${r.in} | ${r.out||'pågår / saknar stopp'} | ${star(c.id,r.take)} | ${md(r.bin)} | ${md(details(r.take))} |`));
       else out.push(`| ${md(cardSummary(c))} | ${blockOf(c,s)} | – | – | – | – | – | Ingen loggad inspelning. ${md(details(null))} |`);
       const outside=entries.filter(e=>!e.rec&&rs.length);if(outside.length)out.push(`| Anteckningar utanför REC | | | | | | | ${md(outside.map(e=>`${e.tc} ${ref(e)} ${event(e)}`).join(' / '))} |`);
@@ -1565,7 +1588,7 @@ function renderRundown(){
     if(settings.order==='block'&&blockOf(c,s)!==blk){blk=blockOf(c,s);h+=`<div class="rd-block">Block ${blk}</div>`;}
     if(key!==group){group=key;h+=`<div class="rd-sec"><span>${s.segment?s.segment+'. ':''}${esc(shortTitle(s.title,40))}</span>${settings.order==='block'?(s.place?`<small>${esc(s.place)}</small>`:''):`<small>Block ${blockOf(c,s)}${s.place?' · '+esc(s.place):''}</small>`}</div>`;}
     if(c.kind==='insert'){h+=`<div class="rd-insert">${esc(c.text)}<small>läggs in i efterhand</small></div>`;continue;}
-    h+=`<div class="rd-card ${c.alternativeOf?'alternative':''} ${c.id===live.cardId?'cur':''} ${live.skipped[c.id]?'skip':''}" data-a="jump" data-id="${c.id}"><span class="rd-t">${c.alternativeOf?'↳ ':''}${c.subsegment?`<i class="rd-sub">${esc(c.subsegment)}</i>`:''}<b class="rd-type t-${esc(c.type||'')}">${esc(c.type||'')}</b> ${s.cards.find(x=>x.kind==='script'&&!x.alternativeOf)===c?'<span class="muted">'+esc(shortCardText(String(c.text).split('\n')[0]))+'</span>':esc(c.title||shortCardText(c.text))}${looseLines(c).length?`<em class="rd-loose" title="Partier utan exakt manus">fritt ${looseLines(c).length}</em>`:''}${(()=>{const t=takeFor(c.id);return t>1||epLog().selected?.[c.id]?`<em class="rd-take">T${t}${epLog().selected?.[c.id]?' ★'+epLog().selected[c.id]:''}</em>`:'';})()}</span>${c.alternativeOf?'':`<button class="rd-skip" data-a="skip" data-id="${c.id}" title="Hoppa över / ta tillbaka">${live.skipped[c.id]?'↺':'⊘'}</button>`}</div>`;
+    h+=`<div class="rd-card ${c.alternativeOf?'alternative':''} ${c.id===live.cardId?'cur':''} ${live.skipped[c.id]?'skip':''}" data-a="jump" data-id="${c.id}"><span class="rd-t">${c.alternativeOf?'↳ ':''}${c.subsegment?`<i class="rd-sub">${esc(c.subsegment)}</i>`:''}<b class="rd-type t-${esc(c.type||'')}">${esc(c.type||'')}</b> ${s.cards.find(x=>x.kind==='script'&&!x.alternativeOf)===c?'<span class="muted">'+esc(shortCardText(String(c.text).split('\n')[0]))+'</span>':esc(c.title||shortCardText(c.text))}${looseLines(c).length?`<em class="rd-loose" title="Partier utan exakt manus">fritt ${looseLines(c).length}</em>`:''}${(()=>{const t=takeFor(c.id);return t>1||epLog().selected?.[c.id]?`<em class="rd-take">T${t}${epLog().selected?.[c.id]?' ★'+epLog().selected[c.id]:''}</em>`:'';})()}</span>${c.alternativeOf?'':`<button class="rd-skip" data-a="skip" data-id="${c.id}" title="Hoppa över / ta tillbaka">${live.skipped[c.id]?'↺':'⊘'}</button>`}</div>${insertLines(c).map(l=>`<div class="rd-insert">${esc(shortTitle(l,60))}<small>inslag · läggs in i efterhand</small></div>`).join('')}`;
   }
   
   h+='<div class="rd-foot"><button data-a="reset-session">Nollställ bockar och överhoppade</button></div>';
@@ -1576,10 +1599,14 @@ function renderRundown(){
 }
 function scalePreview(){}
 function scriptHTML(text){
+  const K=lineKinds(text);
   return String(text||'').split('\n').map((ln,i)=>{
-    const m=ln.match(SPEAKER_RX),loose=isLooseLine(ln);
+    if(K[i]==='insert')return `<div class="sc-insert">▶ ${esc(ln.replace(/^▶️?\s*/u,''))}<small>inslag – läggs in i efterhand</small></div>`;
+    if(K[i]==='visual')return `<div class="sc-visual">🖼 ${esc(ln.replace(/^🖼️?\s*/u,''))}</div>`;
+    const m=ln.replace(/^Påa\s*:\s*/i,'').match(SPEAKER_RX),loose=isLooseLine(ln),pa=K[i]==='pa';
+    ln=ln.replace(/^Påa\s*:\s*/i,'');
     const body=m?`<b class="sc-spk">${esc(m[1])}</b>${m[2].trim()?esc(m[2]):'<span class="sc-empty">fritt svar</span>'}`:esc(ln);
-    return `<div class="sc-line ${loose?'loose':''} ${/^•/.test(ln)?'bullet':''}" data-a="line" data-i="${i}" title="Klicka för att logga var tagningen börjar">${body}${loose?'<span class="sc-flag">fritt</span>':''}</div>`;
+    return `<div class="sc-line ${loose?'loose':''} ${pa?'pa':''} ${/^•/.test(ln)?'bullet':''}" data-a="line" data-i="${i}" title="Klicka för att logga var tagningen börjar">${pa?'<span class="sc-pa">PÅA</span>':''}${body}${loose?'<span class="sc-flag">fritt</span>':''}</div>`;
   }).join('')||'<p class="muted">(tomt kort)</p>';
 }
 function renderPreview(){
@@ -1794,7 +1821,7 @@ function impParse(){const txt=$('#impText').value;if(!impLines&&!txt.trim()) ret
 function impPreview(){
   const ep=impParse(),el=$('#impSum');
   if(!ep){el.innerHTML='<span class="muted">Ingen text ännu.</span>';return;}
-  const n=allCards(ep).filter(c=>c.kind!=='insert').length,ins=allCards(ep).filter(c=>c.kind==='insert').length;
+  const n=allCards(ep).filter(c=>c.kind!=='insert').length,ins=allCards(ep).filter(c=>c.kind==='insert').length+allCards(ep).reduce((a,c)=>a+insertLines(c).length,0);
   el.innerHTML=`<b>${esc(ep.title||'(ingen titel)')}</b> · ${esc(ep.guest||'(ingen gäst)')} ${ep.guestTitle?'· '+esc(ep.guestTitle):''}<br>${ep.sections.length} segment, ${n} kort, ${ins} inslag ${impLines?'(formatering från Docs)':'(ren text)'}<ul>`+
     ep.sections.map(s=>`<li><b>${esc(s.title)}</b>: ${[...CARD_TYPES,'Inslag'].map(k=>{const c=s.cards.filter(x=>x.type===k).length;return c?`${c} ${k.toLowerCase()}`:'';}).filter(Boolean).join(', ')||'tom'}</li>`).join('')+'</ul>';
 }
@@ -1803,7 +1830,7 @@ function doImport(replace){
   stopRec();snapshot();
   if(replace){const cur=activeEp();ep.id=cur.id;ep.blockPlan=cur.blockPlan||ep.blockPlan||'';reconcileScript(cur,ep);applyBlockPlan(ep);data.episodes[data.episodes.indexOf(cur)]=ep;}
   else data.episodes.push(ep);
-  data.activeEpisodeId=ep.id;live.cardId=null;closeModal();afterStructural(`Importerade ${allCards(ep).filter(c=>c.kind!=='insert').length} kort och ${allCards(ep).filter(c=>c.kind==='insert').length} inslag`);renderAll();saveLive();
+  data.activeEpisodeId=ep.id;live.cardId=null;closeModal();afterStructural(`Importerade ${allCards(ep).filter(c=>c.kind!=='insert').length} kort och ${allCards(ep).reduce((a,c)=>a+insertLines(c).length,0)} inslag`);renderAll();saveLive();
 }
 function exportJson(){
   const blob=new Blob([JSON.stringify({app:'logsync-tape',version:4,exported:new Date().toISOString(),data,settings,logs},null,2)],{type:'application/json'});
