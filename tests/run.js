@@ -112,10 +112,10 @@ function fakeTranscriber() {
   const alt=cards.find(c=>c.alternativeOf),main=cards.find(c=>c.id===alt?.alternativeOf);
   ok(alt&&main&&/lägsta tonen/.test(main.text)&&/bastonen/.test(alt.text),'alternativet hör till huvudkortet');
   eq(alt?.type,'Alternativ','alternativet är märkt som alternativ');
-  const planned=await S(txt=>{const ep=parseScript(textToLines(txt));ep.blockPlan='1: 1 2 3 | 2: 5 6 4 | 3: 7 | 4: 8 3B extra';applyBlockPlan(ep);data.episodes.push(ep);const was=data.activeEpisodeId,o=settings.order;data.activeEpisodeId=ep.id;settings.order='block';
+  const planned=await S(txt=>{const ep=parseScript(textToLines(txt));ep.blockPlan='1: 1 2 3 | 4: 8 extra 3B | 3: 7 | 2: 5 6 4';applyBlockPlan(ep);data.episodes.push(ep);const was=data.activeEpisodeId,o=settings.order;data.activeEpisodeId=ep.id;settings.order='block';
     const r=navCards().map(c=>{const f=findCard(c.id);return (f.sec.extra?'X':f.sec.segment)+(c.subsegment&&c.subsegment!=='4A'?c.subsegment:'')+'/'+blockOf(c,f.sec);});
     data.episodes.pop();data.activeEpisodeId=was;settings.order=o;return [...new Set(r)];},FIXTURE);
-  eq(planned,['1/1','2/1','3/1','35C/1','5/2','6/2','4/2','7/3','8/4','33B/4','X/4'],'blockplanen styr block och inspelningsordning, även för 3B och extra');
+  eq(planned,['1/1','2/1','3/1','35C/1','8/4','X/4','33B/4','7/3','5/2','6/2','4/2'],'blockplanen styr blockens ordning (1, 4, 3, 2) och ordningen inom blocket, även för 3B och extra');
   eq(await S(()=>activeEp().sections.map(s=>s.segment)),[1,2,3,4,5,6,7,8,null],'åtta segment och extra efter import');
   await S(()=>{activeEp().sections[0].block=3;activeEp().sections[2].block=2;});
   eq(await S(()=>[...new Set(navCards().map(c=>blockOf(c,findCard(c.id).sec)))]),[1,2,3],'stegningen följer tilldelade block');

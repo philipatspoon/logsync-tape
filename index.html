@@ -294,6 +294,8 @@ body.mode-phone{overflow:auto}
 .rd-sub{font-style:normal;font-size:11px;color:var(--muted);margin-right:4px}
 .rd-loose,.rd-take{font-style:normal;font-size:11px;margin-left:6px;color:#f1b85a}.rd-take{color:#7fdc9a}
 .rd-sec{display:flex;flex-direction:column;gap:2px}.rd-sec span{color:var(--fg,#ddd)}.rd-sec small{font-weight:400}
+.rd-block{margin:18px 0 0;padding:6px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--line)}
+.rd-plan{display:block;margin-top:8px;font-size:12px;color:var(--muted)}.rd-plan input{width:100%;margin-top:4px;font-size:12px}
 .rd-hint{font-size:12px;color:var(--muted);padding:10px 8px}.rd-hint code{font-size:11px}
 .loose-list{margin:4px 0 12px 16px;padding:0;font-size:13px;color:#e9d3b0}.loose-list li{margin:3px 0}
 .take-label{color:var(--acc);font-size:13px;font-weight:700}.rd-insert{padding:12px;color:#a8ceff;border-block:1px dashed #555;font-size:12px}.rd-insert small{display:block;color:var(--muted)}
@@ -555,8 +557,9 @@ function orderedCards(ep=activeEp()){
   if(settings.order!=='block')return cards;
   const sec=new Map(ep.sections.flatMap(s=>s.cards.map(c=>[c.id,s])));
   const plan=parseBlockPlan(ep.blockPlan);
+  const blockOrder=[...new Set(plan.map(p=>p.block))],bRank=b=>{const i=blockOrder.indexOf(b);return i<0?100+b:i;};
   const pos=c=>{const s=sec.get(c.id),b=blockOf(c,s),keys=planKey(c,s);const i=plan.findIndex(p=>p.block===b&&keys.includes(p.key));return i<0?999:i;};
-  const rank=new Map(cards.map((c,i)=>[c.id,[blockOf(c,sec.get(c.id)),pos(c),i]]));
+  const rank=new Map(cards.map((c,i)=>[c.id,[bRank(blockOf(c,sec.get(c.id))),pos(c),i]]));
   return cards.sort((a,b)=>{const x=rank.get(a.id),y=rank.get(b.id);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});
 }
 function reconcileScript(cur,ep){
@@ -1555,18 +1558,20 @@ function renderLive(){
 }
 function renderRundown(){
   const ep=activeEp();if(!ep)return;
-  let h=`<div class="rd-head"><div class="rd-title">${esc(ep.title)}</div><label>Stegordning <select id="orderSelect"><option value="block" ${settings.order==='block'?'selected':''}>Inspelningsblock (1 → 2 → 3 → 4)</option><option value="program" ${settings.order!=='block'?'selected':''}>Programordning (1–8)</option></select></label></div>`;
-  let group='';
+  let h=`<div class="rd-head"><div class="rd-title">${esc(ep.title)}</div><label>Stegordning <select id="orderSelect"><option value="block" ${settings.order==='block'?'selected':''}>Inspelningsordning (${esc([...new Set(parseBlockPlan(ep.blockPlan).map(p=>p.block))].join(' → ')||'block 1 → 4')})</option><option value="program" ${settings.order!=='block'?'selected':''}>Programordning (1–8)</option></select></label><label class="rd-plan">Blockplan – blocken i den ordning de spelas in<input id="planInput" value="${esc(ep.blockPlan||'')}" placeholder="1: 1 2 3 | 4: 8 extra 3B | 3: 7 | 2: 5 6 4"></label></div>`;
+  let group='',blk=null;
   for(const c of orderedCards()){
     const s=findCard(c.id).sec,key=s.id+'|'+blockOf(c,s);
-    if(key!==group){group=key;h+=`<div class="rd-sec"><span>${s.segment?s.segment+'. ':''}${esc(shortTitle(s.title,40))}</span><small>Block ${blockOf(c,s)}${s.place?' · '+esc(s.place):''}</small></div>`;}
+    if(settings.order==='block'&&blockOf(c,s)!==blk){blk=blockOf(c,s);h+=`<div class="rd-block">Block ${blk}</div>`;}
+    if(key!==group){group=key;h+=`<div class="rd-sec"><span>${s.segment?s.segment+'. ':''}${esc(shortTitle(s.title,40))}</span>${settings.order==='block'?(s.place?`<small>${esc(s.place)}</small>`:''):`<small>Block ${blockOf(c,s)}${s.place?' · '+esc(s.place):''}</small>`}</div>`;}
     if(c.kind==='insert'){h+=`<div class="rd-insert">${esc(c.text)}<small>läggs in i efterhand</small></div>`;continue;}
     h+=`<div class="rd-card ${c.alternativeOf?'alternative':''} ${c.id===live.cardId?'cur':''} ${live.skipped[c.id]?'skip':''}" data-a="jump" data-id="${c.id}"><span class="rd-t">${c.alternativeOf?'↳ ':''}${c.subsegment?`<i class="rd-sub">${esc(c.subsegment)}</i>`:''}<b class="rd-type t-${esc(c.type||'')}">${esc(c.type||'')}</b> ${s.cards.find(x=>x.kind==='script'&&!x.alternativeOf)===c?'<span class="muted">'+esc(shortCardText(String(c.text).split('\n')[0]))+'</span>':esc(c.title||shortCardText(c.text))}${looseLines(c).length?`<em class="rd-loose" title="Partier utan exakt manus">fritt ${looseLines(c).length}</em>`:''}${(()=>{const t=takeFor(c.id);return t>1||epLog().selected?.[c.id]?`<em class="rd-take">T${t}${epLog().selected?.[c.id]?' ★'+epLog().selected[c.id]:''}</em>`:'';})()}</span>${c.alternativeOf?'':`<button class="rd-skip" data-a="skip" data-id="${c.id}" title="Hoppa över / ta tillbaka">${live.skipped[c.id]?'↺':'⊘'}</button>`}</div>`;
   }
-  if(!parseBlockPlan(ep.blockPlan).length)h+='<p class="rd-hint">Ingen blockplan. Ange den under Redigera, t.ex. <code>1: 1 2 3 | 2: 5 6 4 | 3: 7 | 4: 8 3B extra</code></p>';
+  
   h+='<div class="rd-foot"><button data-a="reset-session">Nollställ bockar och överhoppade</button></div>';
   $('#rundown').innerHTML=h;
   $('#orderSelect').onchange=e=>{settings.order=e.target.value;saveSettings();renderLive();};
+  $('#planInput').onchange=e=>{ep.blockPlan=e.target.value.trim();applyBlockPlan(ep);saveData();renderLive();toast(parseBlockPlan(ep.blockPlan).length?'Blockplanen är uppdaterad':'Blockplanen är tom');};
   $('#rundown .cur')?.scrollIntoView({block:'nearest'});
 }
 function scalePreview(){}
@@ -1674,7 +1679,7 @@ function renderEditor(){
       <label>Episodtitel<input data-ef="title" value="${esc(ep.title)}"></label>
       <label>Medverkande<input data-ef="guest" value="${esc(ep.guest)}"></label>
       <label>Projektinformation<input data-ef="guestTitle" value="${esc(ep.guestTitle)}"></label>
-      <label class="full">Blockplan – block och inspelningsordning (segment, delsegment som 3B, extra)<input data-ef="blockPlan" value="${esc(ep.blockPlan||'')}" placeholder="1: 1 2 3 | 2: 5 6 4 | 3: 7 | 4: 8 3B extra"></label></div>`;
+      <label class="full">Blockplan – block och inspelningsordning (segment, delsegment som 3B, extra)<input data-ef="blockPlan" value="${esc(ep.blockPlan||'')}" placeholder="1: 1 2 3 | 4: 8 extra 3B | 3: 7 | 2: 5 6 4"></label></div>`;
     ep.sections.forEach((s,si)=>{
       main+=`<div class="ed-sec" data-sec="${s.id}">
         <div class="ed-sec-h"><input data-sf="title" value="${esc(s.title)}" placeholder="Sektionsnamn, t.ex. BLOCK 1">
