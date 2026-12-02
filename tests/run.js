@@ -194,6 +194,14 @@ function fakeTranscriber() {
   await S(()=>{const id=epLog().entries.find(e=>e.kind==='note').cardId,f=findCard(id);f.sec.cards=f.sec.cards.filter(c=>c.id!==id);});
   ok(/## Övriga anteckningar[\s\S]*=SUMMA/.test(await S(()=>buildMarkdown(''))),'logg för borttaget kort bevaras i exporten');
 
+  await fresh();await S(()=>{settings.order='program';go(navCards()[0].id);});
+  await page.keyboard.press('o');await page.keyboard.press('b');await page.keyboard.press('o');
+  eq(await S(()=>[epLog().entries.filter(e=>e.kind==='tag').map(e=>e.tag+e.take),takeFor(live.cardId),epLog().selected[live.cardId]]),[['Omtag2','Bra tagning2','Omtag3'],3,2],'O loggar omtag och B bra tagning');
+  eq(await page.locator('.tc-chip').allTextContents(),['T1','T2 ★','T3'],'tagningschips visar vald tagning');
+  ok(await page.locator('#bFollow,#qeFollow').count()===0,'inga följdfrågeknappar kvar från prompterversionen');
+  ok(/^v \d{4}-/.test(await page.locator('#appVer').textContent()),'versionen visas');
+  await page.click('[data-view=edit]');
+
   section('Backup, omstart och synk per klipp');
   const [download]=await Promise.all([page.waitForEvent('download'),page.click('[data-a=export]')]);
   const backup=JSON.parse(fs.readFileSync(await download.path(),'utf8'));

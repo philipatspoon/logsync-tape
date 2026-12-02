@@ -288,6 +288,11 @@ body.mode-phone{overflow:auto}
 .sc-visual{margin:6px 0;padding:4px 10px;font-size:13px;color:var(--muted);font-style:italic}
 .sc-line.pa{border-left-color:#5b8fd8;background:rgba(91,143,216,.08)}
 .sc-pa{display:inline-block;margin-right:8px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#21324a;color:#8fb8f0;vertical-align:2px}
+.take-chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.tc-chip{font-size:12px;padding:2px 9px;border-radius:11px;background:var(--panel);color:var(--muted)}
+.tc-chip.cur{box-shadow:inset 0 0 0 1px var(--muted);color:var(--fg,#ddd)}.tc-chip.sel{background:#1f3d28;color:#7fdc9a}.tc-chip.slask{background:#4a1f1f;color:#f08a8a;text-decoration:line-through}
+.qe summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:500;padding:2px 0}.qe[open] summary{margin-bottom:10px}
+.app-ver{margin-left:14px;color:var(--muted);font-size:11px;opacity:.7}
 .sc-empty{font-style:italic;color:var(--muted)}
 .sc-note{margin-top:10px;font-size:13px;color:var(--muted)}
 .take-label{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
@@ -643,6 +648,7 @@ const timerMs=t=>t?(t.acc+(t.running?Date.now()-t.startedAt:0)):0;
 
 function tickCal(el,fps){if(!el)return;const t=el.querySelector('[data-cal]');if(t)t.textContent=framesToTC(clockFrames(fps,Date.now()),FPS[fps][0]);}
 
+const APP_VERSION='2026-12-02 · 7';
 let data,live,settings,logs={},view='live',undoStack=[];
 
 function read(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
@@ -740,6 +746,8 @@ function handleKey(k,e={}){
   if(e.shiftKey&&/^Digit[1-4]$/.test(e.code||'')){logTag(+e.code.slice(5)-1);return true;}
   switch(k){
     case 'r':case 'R':toggleRec();break;
+    case 'o':case 'O':{const i=settings.logTags.indexOf('Omtag');if(i>=0)logTag(i);break;}
+    case 'b':case 'B':{const i=settings.logTags.indexOf('Bra tagning');if(i>=0)logTag(i);break;}
     case 'c':case 'C':{const n=$('#noteInput');if(n){setView('live');n.focus();}break;}
     case 'ArrowRight':case ' ':case 'PageDown':case 'Enter':next();break;
     case 'ArrowLeft':case 'PageUp':case 'Backspace':prev();break;
@@ -747,7 +755,6 @@ function handleKey(k,e={}){
     case 'ArrowUp':prevCard();break;
     case 'Home':{const n=navCards()[0];if(n) go(n.id,0);break;}
     case 'End':{const n=navCards().slice(-1)[0];if(n) go(n.id,0);break;}
-    case 'f':case 'F':toggleFollow();break;
     case 't':case 'T':toggleTimer();break;
     default:
       return false;
@@ -1500,7 +1507,6 @@ function initOperator(){
         <div class="ctrl">
           <button data-a="prev">◀ Bakåt<kbd>←</kbd></button>
           <button data-a="next" class="primary big">Nästa ▶<kbd>→</kbd></button>
-          <button data-a="follow" id="bFollow">Följdfråga<kbd>F</kbd></button>
 
         </div>
         <section class="panel logger" id="logger">
@@ -1518,18 +1524,17 @@ function initOperator(){
       </main>
       <aside class="side">
         <div class="panel" id="nowPanel"></div>
-        <div class="panel qe">
-          <h4>Snabbredigera aktuellt kort</h4>
+        <details class="panel qe" id="qePanel">
+          <summary>Redigera aktuellt kort</summary>
           <textarea id="qeText" placeholder="Replik eller instruktion"></textarea>
-          <textarea id="qeFollow" placeholder="Följdfråga (valfri)"></textarea>
           <div class="hint">Ändringar sparas automatiskt i manuset.</div>
-        </div>
+        </details>
       </aside>
     </section>
     <section id="edit" class="op-edit" hidden></section>
     <footer class="op-ftr">
-      <span><b>→ / mellanslag</b> nästa</span><span><b>←</b> bakåt</span><span><b>R</b> REC</span><span><b>C</b> kommentar</span><span><b>⇧1–4</b> tagg</span><span><b>T</b> timer</span>
-      <span class="save-ind" id="saveInd"></span>
+      <span><b>→ / mellanslag</b> nästa</span><span><b>←</b> bakåt</span><span><b>R</b> REC</span><span><b>C</b> kommentar</span><span><b>B</b> bra tagning</span><span><b>O</b> omtag</span><span><b>⇧1–4</b> tagg</span><span><b>T</b> timer</span>
+      <span class="save-ind" id="saveInd"></span><span class="app-ver" id="appVer"></span>
     </footer>
   </div>
   <div class="modal" id="modal" hidden></div>
@@ -1557,7 +1562,7 @@ function initOperator(){
   setInterval(renderLogMeta,500);
   if(settings.phoneSession) relayListen(settings.phoneSession,onPhoneMsg);
   $('#qeText').addEventListener('input',e=>quickEdit('text',e.target.value));
-  $('#qeFollow').addEventListener('input',e=>quickEdit('followUp',e.target.value));
+
   addEventListener('storage',e=>{ // annan operatörsflik ändrade datan
     if(e.key===LS_DATA&&e.newValue){try{data=JSON.parse(e.newValue);ensurePos();renderAll();}catch(x){}}
   });
@@ -1569,14 +1574,14 @@ function initOperator(){
 }
 
 function renderAppHeader(){const h=$('#brandHdr');if(h) h.innerHTML='<b>Logsync Tape</b>';}
-function renderAll(){renderAppHeader();renderHeader();renderLive();renderLog();if(view==='edit') renderEditor();}
+function renderAll(){const v=$('#appVer');if(v)v.textContent='v '+APP_VERSION;renderAppHeader();renderHeader();renderLive();renderLog();if(view==='edit') renderEditor();}
 function renderHeader(){
   $('#epSel').innerHTML=data.episodes.map(e=>`<option value="${e.id}" ${e.id===data.activeEpisodeId?'selected':''}>${esc((e.guest?e.guest+' – ':'')+(e.title||'Namnlös'))}</option>`).join('');
 }
 function renderLive(){
   renderRundown();renderPreview();renderSide();
   const c=findCard(live.cardId)?.card;
-  $('#bFollow').hidden=!c?.followUp;
+
   $('#tmrBtn').textContent=live.timer.running?'⏸':'▶';
   $('#timerBox').classList.toggle('run',live.timer.running);
 }
@@ -1599,6 +1604,14 @@ function renderRundown(){
   $('#rundown .cur')?.scrollIntoView({block:'nearest'});
 }
 function scalePreview(){}
+function takeChips(id){
+  const n=takeFor(id),L=epLog(),has=(t,tag)=>L.entries.some(e=>e.cardId===id&&(e.take||1)===t&&e.kind==='tag'&&e.tag===tag);
+  if(n<2&&!L.entries.some(e=>e.cardId===id&&e.kind==='tag'))return '';
+  let h='<div class="take-chips">';
+  for(let t=1;t<=n;t++){const sel=L.selected?.[id]===t,sl=has(t,'Slask'),alt=has(t,'Alternativ tagning');
+    h+=`<span class="tc-chip ${sel?'sel':''} ${sl?'slask':''} ${t===n?'cur':''}">T${t}${sel?' ★':''}${alt?' alt':''}${sl?' slask':''}</span>`;}
+  return h+'</div>';
+}
 function scriptHTML(text){
   const K=lineKinds(text);
   return String(text||'').split('\n').map((ln,i)=>{
@@ -1617,7 +1630,7 @@ function renderPreview(){
   if(!f){el.innerHTML='<h2>Importera ditt manus</h2><button class="primary" data-a="import">Klistra in manus</button>';return;}
   const {card:c,sec:s}=f,t=takeFor(c.id),root=c.alternativeOf||c.id;
   const variants=s.cards.filter(x=>x.id===root||x.alternativeOf===root);
-  el.innerHTML=`<div class="take-label">${s.segment?'Segment '+s.segment+(c.subsegment?' · '+esc(c.subsegment):''):esc(s.title)} · Block ${blockOf(c,s)}${s.place?' · '+esc(s.place):''}<span class="take-no ${selectedTake(c.id,t)?'sel':''} ${isSlask(c.id,t)?'slask':''}">Tagning ${t}${selectedTake(c.id,t)?' ★':''}${isSlask(c.id,t)?' · Slask':''}</span></div><h2><b class="rd-type t-${esc(c.type||'')}">${esc(c.type||'')}</b> ${esc(c.title||shortCardText(c.text))}</h2><div class="script-text">${scriptHTML(c.text)}</div>${c.background?`<p class="sc-note">${nl2br(c.background)}</p>`:''}${c.followUp?`<p><b>Följdfråga:</b> ${nl2br(c.followUp)}</p>`:''}${variants.length>1?`<div class="variants">${variants.map(v=>`<button data-a="jump" data-id="${v.id}" class="${v.id===c.id?'on':''}">${v.alternativeOf?'Alternativ':'Huvudversion'}</button>`).join('')}</div>`:''}`;
+  el.innerHTML=`<div class="take-label">${s.segment?'Segment '+s.segment+(c.subsegment?' · '+esc(c.subsegment):''):esc(s.title)} · Block ${blockOf(c,s)}${s.place?' · '+esc(s.place):''}<span class="take-no ${selectedTake(c.id,t)?'sel':''} ${isSlask(c.id,t)?'slask':''}">Tagning ${t}${selectedTake(c.id,t)?' ★':''}${isSlask(c.id,t)?' · Slask':''}</span></div><h2><b class="rd-type t-${esc(c.type||'')}">${esc(c.type||'')}</b> ${esc(c.title||shortCardText(c.text))}</h2>${takeChips(c.id)}<div class="script-text">${scriptHTML(c.text)}</div>${c.background?`<p class="sc-note">${nl2br(c.background)}</p>`:''}${c.followUp?`<p><b>Följdfråga:</b> ${nl2br(c.followUp)}</p>`:''}${variants.length>1?`<div class="variants">${variants.map(v=>`<button data-a="jump" data-id="${v.id}" class="${v.id===c.id?'on':''}">${v.alternativeOf?'Alternativ':'Huvudversion'}</button>`).join('')}</div>`:''}`;
 }
 function renderSide(){
   $('#lgTags').innerHTML=settings.logTags.slice(0,4).map((t,i)=>`<button data-a="log-tag" data-i="${i}" title="Shift+${i+1}">${esc(t)}<kbd>⇧${i+1}</kbd></button>`).join('');
@@ -1625,7 +1638,7 @@ function renderSide(){
   const f=findCard(live.cardId),n=neighbour(1);
   const loose=f?looseLines(f.card):[];
   $('#nowPanel').innerHTML=`${loose.length?`<h4>Fria partier att hålla koll på</h4><ul class="loose-list">${loose.map(l=>`<li>${esc(l.length>110?l.slice(0,110).replace(/\s+\S*$/,'')+'…':l)}</li>`).join('')}</ul>`:''}<h4>Nästa kort</h4><p>${esc(n?cardSummary(n):'Slut på manuset')}</p>`;
-  for(const [id,field] of [['qeText','text'],['qeFollow','followUp']])if(document.activeElement!==$('#'+id))$('#'+id).value=f?.card[field]||'';
+  for(const [id,field] of [['qeText','text']])if(document.activeElement!==$('#'+id))$('#'+id).value=f?.card[field]||'';
 }
 
 function quickEdit(field,val){
@@ -1652,7 +1665,7 @@ function onClick(e){
   const a=el.dataset.a,id=el.dataset.id;
   switch(a){
     case 'next':next();break;case 'prev':prev();break;
-    case 'follow':toggleFollow();break;
+
     case 'jump':go(id,0);break;
     case 'skip':e.stopPropagation();live.skipped[id]=!live.skipped[id];if(!live.skipped[id]) delete live.skipped[id];saveLive();renderLive();broadcast();break;
     case 'reset-session':if(confirm('Nollställa bockar och överhoppade kort?')){live.visited={};live.skipped={};ensurePos();commit();}break;
