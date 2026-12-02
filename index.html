@@ -86,7 +86,8 @@ h4{margin:0 0 10px;font-size:14px;font-weight:500;letter-spacing:var(--track-sub
 .rd-foot{padding:18px 8px}
 .rd-foot button{font-size:13px;width:100%}
 
-.center{padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0;overflow:auto}
+.center{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden}
+.center .logger{flex:0 0 36vh;min-height:230px}
 .pv-wrap{position:relative;width:min(100%,calc((100vh - 610px)*16/9));min-width:min(100%,360px);aspect-ratio:16/9;margin:0 auto;background:var(--black);flex:none;border-radius:10px;overflow:hidden}
 .pv-badges{position:absolute;top:14px;right:30px;display:flex;gap:6px}
 .pv-badges span{font-size:12px;font-weight:500;background:var(--orange500);color:var(--black);padding:3px 9px}
@@ -273,8 +274,28 @@ body.mode-phone{overflow:auto}
 #toast.show{display:flex}
 
 /* Operatörens manus och inspelningslogg */
-.script-preview{padding:20px;max-height:42vh;overflow:auto;min-height:180px}
-.script-preview h2{font-size:20px;margin:12px 0}.script-text{font-size:18px;line-height:1.55;white-space:normal}
+.script-preview{padding:20px;flex:1 1 0;min-height:240px;display:flex;flex-direction:column;overflow:hidden}
+#pvStage{display:flex;flex-direction:column;flex:1;min-height:0}
+.script-preview h2{font-size:22px;margin:10px 0 14px;display:flex;align-items:baseline;gap:10px}.script-text{font-size:19px;line-height:1.5;flex:1;min-height:0;overflow:auto;margin:0 -8px;padding-right:6px}
+.sc-line{padding:5px 8px;border-radius:5px;cursor:pointer;border-left:3px solid transparent}
+.sc-line:hover{background:var(--panel)}
+.sc-line.flash{background:var(--sel)}
+.sc-line.bullet{padding-left:18px}
+.sc-spk{display:inline-block;min-width:68px;margin-right:8px;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sc-line.loose{border-left-color:#e8a33d;color:#e9d3b0}
+.sc-flag{margin-left:8px;font-size:11px;padding:1px 6px;border-radius:9px;background:#4a3818;color:#f1b85a;vertical-align:2px}
+.sc-empty{font-style:italic;color:var(--muted)}
+.sc-note{margin-top:10px;font-size:13px;color:var(--muted)}
+.take-label{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.take-no{margin-left:auto;font-weight:600;color:var(--fg,#eee);padding:2px 10px;border-radius:12px;background:var(--panel)}
+.take-no.sel{background:#1f3d28;color:#7fdc9a}.take-no.slask{background:#4a1f1f;color:#f08a8a}
+.rd-type{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:var(--panel);color:var(--muted);margin-right:4px;vertical-align:1px}
+.rd-type.t-Påa{background:#21324a;color:#8fb8f0}.rd-type.t-Ava{background:#2c2347;color:#b39cf0}.rd-type.t-Eftersamtal{background:#1f3a33;color:#7fd6bd}.rd-type.t-Extrapåa{background:#21324a;color:#8fb8f0}.rd-type.t-Alternativ{background:#3d2f1a;color:#e8b86a}
+.rd-sub{font-style:normal;font-size:11px;color:var(--muted);margin-right:4px}
+.rd-loose,.rd-take{font-style:normal;font-size:11px;margin-left:6px;color:#f1b85a}.rd-take{color:#7fdc9a}
+.rd-sec{display:flex;flex-direction:column;gap:2px}.rd-sec span{color:var(--fg,#ddd)}.rd-sec small{font-weight:400}
+.rd-hint{font-size:12px;color:var(--muted);padding:10px 8px}.rd-hint code{font-size:11px}
+.loose-list{margin:4px 0 12px 16px;padding:0;font-size:13px;color:#e9d3b0}.loose-list li{margin:3px 0}
 .take-label{color:var(--acc);font-size:13px;font-weight:700}.rd-insert{padding:12px;color:#a8ceff;border-block:1px dashed #555;font-size:12px}.rd-insert small{display:block;color:var(--muted)}
 .rd-card.alternative{margin-left:18px;border-left:2px solid #e782f7}.variants{display:flex;gap:8px;margin-top:12px}
 .rd-head select{width:100%;margin-top:8px}.ed-sec>.set-grid{padding:12px}.ed-card-top b{flex:1;font-size:13px}.ed-card textarea{min-height:90px}
@@ -448,32 +469,66 @@ function parseScript(lines){
   }
   return ep;
 }
-const CARD_TYPES=['Påa','Ava','Eftersamtal','Intro','Avrundning','Extrapåa','Replik','Följdfråga'];
+const CARD_TYPES=['Intro','Påa','Ava','Eftersamtal','Del','Avrundning','Extrapåa','Alternativ'];
 const cleanScript=s=>String(s||'').replace(/^#{1,6}\s*/, '').replace(/\*\*/g,'').trim();
+// Repliker och partier utan exakt manus: improviseras, svaras fritt eller är platshållare.
+const LOOSE_RX=/Exempel på svarsområden|TBA|osv\s+osv|bla\s+bla|\[fråga\]|på sitt eget sätt|svarar som .* vill|xxxx|berättar om|Kom gärna in på/i;
+const SPEAKER_RX=/^([A-ZÅÄÖÉ][A-ZÅÄÖÉ ]*(?:\s*\([^)]*\))?):\s*(.*)$/;
+function isLooseLine(t){t=String(t||'').trim();const m=t.match(SPEAKER_RX);return LOOSE_RX.test(t)||(!!m&&!m[2].trim());}
+function looseLines(c){return String(c?.text||'').split('\n').filter(isLooseLine);}
+const lcFirst=t=>/^[A-ZÅÄÖ][a-zåäö]/.test(t)?t.charAt(0).toLocaleLowerCase('sv-SE')+t.slice(1):t;
+function sentenceCase(t){const letters=t.replace(/[^\p{L}]/gu,'');if(letters&&letters===letters.toUpperCase()){t=t.toLocaleLowerCase('sv-SE');t=t.charAt(0).toLocaleUpperCase('sv-SE')+t.slice(1);}return t;}
+function shortTitle(t,n=44){t=String(t||'').replace(/^[▶️🖼️\s]+/u,'').replace(/\([^)]*\)/g,'').replace(/[*"“”]/g,'').split(/:\s/)[0].replace(/\s+/g,' ').trim().replace(/[.,:;!-]+$/,'');t=sentenceCase(t);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t;}
+// Ett kort = en tagningsenhet: det man spelar in i ett svep. Nytt kort vid segmentstart, efter ett inslag (ava),
+// vid delsegment (3B, 4 a., (5c)), vid ett alternativ och för varje extrapåa.
 function parseNumberedScript(lines){
-  const ep={id:uid(),title:'Nytt manus',guest:'',guestTitle:'',sections:[]};
-  let sec=null,last=null,sub='',extra=false,afterInsert=false,alternative=false;
-  const loose=t=>/Exempel på svarsområden|TBA|osv\s+osv|bla\s+bla|\[fråga\]|på sitt eget sätt|svarar som .* vill|xxxx|berättar om|Kom gärna in på/i.test(t)||/^[A-ZÅÄÖÉ ]+:\s*$/.test(t);
-  const classify=t=>extra?'Extrapåa':loose(t)?'Följdfråga':afterInsert?'Ava':/\bpåa\b/i.test(t)?'Påa':/intro/i.test(sec.title)?'Intro':/avrundning/i.test(sec.title)?'Avrundning':/Eftersamtal/i.test(sec.title)?'Eftersamtal':/Påa/i.test(sec.title)?'Påa':'Replik';
+  const ep={id:uid(),title:'Nytt manus',guest:'',guestTitle:'',blockPlan:'',sections:[]};
+  let sec=null,cur=null,sub='',afterInsert=null,altLabel=null;
+  const segType=()=>{const t=sec.title;return sec.extra?'Extrapåa':/eftersamtal/i.test(t)?'Eftersamtal':/påa/i.test(t)?'Påa':/välkomna|intro/i.test(t)?'Intro':/avrundning|call to action/i.test(t)?'Avrundning':'Del';};
+  const start=()=>{
+    const c={...newCard('script',''),type:segType(),subsegment:sub,title:''};
+    if(altLabel!=null&&cur&&cur.kind==='script'){c.type='Alternativ';c.alternativeOf=cur.alternativeOf||cur.id;c.alternative=true;c.title=shortTitle(altLabel)||'Alternativ';}
+    else if(afterInsert){c.type='Ava';c.title='efter '+lcFirst(shortTitle(afterInsert,34));}
+    sec.cards.push(c);cur=c;afterInsert=null;altLabel=null;return c;
+  };
+  const push=t=>{if(!cur||cur.kind!=='script'||altLabel!=null)start();cur.text+=(cur.text?'\n':'')+t;};
+  const newSec=(segment,title,extra)=>{sec={id:uid(),segment,title,block:1,place:'',cards:[]};if(extra)sec.extra=true;ep.sections.push(sec);cur=null;sub='';afterInsert=null;altLabel=null;};
   for(const raw of lines.flatMap(l=>String(l.text||'').split('\n').map(text=>({...l,text})))){
     let t=cleanScript(raw.text);if(!t)continue;
     const head=t.match(/^([1-8])[.)]\s+(.+)/);
-    if(head){const n=+head[1];sec={id:uid(),segment:n,title:head[2],block:1,place:'',cards:[]};ep.sections.push(sec);last=null;sub='';extra=false;afterInsert=false;alternative=false;continue;}
+    if(head){newSec(+head[1],head[2].trim(),false);continue;}
     if(!sec){if(raw.type==='h1')ep.title=t.replace(/\s+\(från Google Docs.*$/i,'');continue;}
-    if(/^Extra påor\/avor/i.test(t)){extra=true;sub='Extra påor/avor';last=null;continue;}
-    if(/^▶/.test(t)){if(last?.alternativeOf){last.type='Påa';const main=sec.cards.find(c=>c.id===last.alternativeOf);if(main)main.type='Påa';}sec.cards.push({...newCard('insert',t),type:'Inslag',subsegment:sub});afterInsert=true;last=null;alternative=false;continue;}
-    if(/^Alternativ\b/i.test(t)){alternative=true;continue;}
-    const sm=t.match(/^(?:\((\d+\s*[a-z])\)|(\d+\s*[a-z])\.?)\s*/i);
-    if(sm){sub=(sm[1]||sm[2]).replace(/\s/g,'').toUpperCase();t=t.slice(sm[0].length).trim();last=null;if(!t)continue;}
-    t=t.replace(/^[-•]\s+/, '');
-    const speaker=/^[A-ZÅÄÖÉ][A-ZÅÄÖÉ ]*(?:\s*\([^)]*\))?:/;
-    const separate=extra||raw.type==='li'||speaker.test(t)||loose(t)||!!sm||!last;
-    if(!separate&&!alternative){last.text+='\n'+t;if(loose(last.text))last.type='Följdfråga';else if(last.type==='Följdfråga')last.type='Replik';continue;}
-    const c={...newCard('script',t),type:classify(t),subsegment:sub};
-    if(alternative&&last){c.alternativeOf=last.alternativeOf||last.id;c.type=last.type;c.alternative=true;}
-    sec.cards.push(c);last=c;afterInsert=false;alternative=false;
+    if(/^Extra påor\/avor/i.test(t)){newSec(null,'Extra påor/avor',true);continue;}
+    if(/^▶/u.test(t)){
+      const scripts=sec.cards.filter(c=>c.kind==='script'&&!c.alternativeOf);
+      if(cur&&cur.kind==='script'&&!cur.alternativeOf&&scripts.length>1&&cur.text.split('\n').length<=2&&cur.type!=='Påa'){cur.type='Påa';cur.title='till '+lcFirst(shortTitle(t,34));}
+      sec.cards.push({...newCard('insert',t),type:'Inslag',subsegment:sub});cur=null;afterInsert=t;altLabel=null;continue;
+    }
+    if(/^🖼/u.test(t)){const c=cur||start();c.background=(c.background?c.background+'\n':'')+t.replace(/^🖼️?\s*/u,'');continue;}
+    if(/^Alternativ\b/i.test(t)&&cur){altLabel=t.replace(/:\s*$/,'');continue;}
+    const sm=t.match(/^(?:\((\d+\s*[a-z])\)|(\d+\s*[a-z])\.?)(?=\s|$)\s*/i);
+    if(sm){sub=(sm[1]||sm[2]).replace(/\s/g,'').toUpperCase();t=t.slice(sm[0].length).trim();cur=null;if(!t){start();continue;}start();cur.text=t;continue;}
+    const li=raw.type==='li'||/^[-•]\s+/.test(t);t=t.replace(/^[-•]\s+/,'');
+    if(sec.extra){cur=null;start();cur.text=t;cur.title=shortTitle(t,40);cur=null;continue;}
+    push(li?'• '+t:t);
   }
+  for(const s of ep.sections){const first=s.cards.find(c=>c.kind==='script'&&!c.alternativeOf);if(first&&!first.title){const t=shortTitle(s.title),stripped=/^(Påa|Eftersamtal)$/.test(first.type)?t.replace(new RegExp('^'+first.type+'\\s+','i'),''):t;first.title=stripped?stripped.charAt(0).toLocaleUpperCase('sv-SE')+stripped.slice(1):t;}}
   return ep;
+}
+// Blockplan: "1: 1 2 3 | 2: 5 6 4 | 3: 7 | 4: 8 3B extra". Sätter block och inspelningsordning inom blocket.
+function parseBlockPlan(txt){
+  const out=[];String(txt||'').split(/[|;\n]+/).forEach(part=>{const m=part.match(/^\s*(?:block\s*)?(\d)\s*[:=]\s*(.+)$/i);if(!m)return;
+    m[2].split(/[\s,]+/).filter(Boolean).forEach(tok=>out.push({block:+m[1],key:tok.toUpperCase().replace(/^EXTRA.*/,'EXTRA')}));});
+  return out;
+}
+function subKey(c,s){return !c.subsegment?'':/^\d/.test(c.subsegment)?c.subsegment:`${s.segment||''}${c.subsegment}`;}
+function planKey(c,s){return [s.extra?'EXTRA':'',subKey(c,s),s.segment?String(s.segment):''].filter(Boolean);}
+function applyBlockPlan(ep=activeEp()){
+  const plan=parseBlockPlan(ep?.blockPlan);if(!ep||!plan.length)return;
+  for(const s of ep.sections){
+    const hit=plan.find(p=>p.key===(s.extra?'EXTRA':String(s.segment)));if(hit)s.block=hit.block;
+    for(const c of s.cards){const sub=c.subsegment&&plan.find(p=>p.key===subKey(c,s));if(sub)c.block=sub.block;else if(c.subsegment)delete c.block;}
+  }
 }
 function blockOf(c,s){return Number(c.block||s.block)||1;}
 function programSections(ep=activeEp()){return [...ep.sections].sort((a,b)=>(a.segment||99)-(b.segment||99));}
@@ -481,8 +536,10 @@ function orderedCards(ep=activeEp()){
   const cards=programSections(ep).flatMap(s=>s.cards);
   if(settings.order!=='block')return cards;
   const sec=new Map(ep.sections.flatMap(s=>s.cards.map(c=>[c.id,s])));
-  const rank=c=>blockOf(c,sec.get(c.id));
-  return cards.sort((a,b)=>rank(a)-rank(b));
+  const plan=parseBlockPlan(ep.blockPlan);
+  const pos=c=>{const s=sec.get(c.id),b=blockOf(c,s),keys=planKey(c,s);const i=plan.findIndex(p=>p.block===b&&keys.includes(p.key));return i<0?999:i;};
+  const rank=new Map(cards.map((c,i)=>[c.id,[blockOf(c,sec.get(c.id)),pos(c),i]]));
+  return cards.sort((a,b)=>{const x=rank.get(a.id),y=rank.get(b.id);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});
 }
 function reconcileScript(cur,ep){
   const norm=t=>String(t||'').toLocaleLowerCase('sv-SE').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -561,7 +618,7 @@ function maxReveal(c){
 }
 function shortCardText(text){const t=String(text||'').replace(/^[A-ZÅÄÖÉ ]+(?:\s*\([^)]*\))?:\s*/, '').replace(/\*/g,'').replace(/\s+/g,' ').trim();return t.length>52?t.slice(0,53).replace(/\s+\S*$/,'')+'…':t;}
 function cardSummary(c){
-  if(c.type){const f=typeof data!=='undefined'&&data?findCard(c.id):null;const segment=f?.sec.segment||'';return `${segment}${c.subsegment?' '+c.subsegment:''} · ${c.type} · ${c.title||shortCardText(c.text)}${c.alternativeOf?' (alternativ)':''}`;}
+  if(c.type){const f=typeof data!=='undefined'&&data?findCard(c.id):null;const segment=f?.sec.segment||'';return `${segment||(f?.sec.extra?'Extra':'')}${c.subsegment?' '+c.subsegment:''} · ${c.type} · ${c.title||shortCardText(c.text)}`;}
   if(c.kind==='script') return (c.text||'').split('\n')[0]||'(tomt manus)';
   if(c.kind==='moment') return (c.text||'Moment')+(c.list.length?` – ${c.list.length} st`:'');
   return (c.text||'').replace(/\n/g,' ')||'(tom)';
@@ -1228,7 +1285,7 @@ function buildMarkdown(targetLen){
   const out=[`# Grovklippsunderlag – ${ep.title}`,'',`- **Tidskod:** ${settings.tcSync?'kamerans tidskod':'datorns klocka – INTE synkad mot kameran'}, ${settings.fps} fps`, '- **Ordning i underlaget:** programordning. Inspelningsblock: 1 → 2 → 3 → 4.'];
   if(targetLen)out.push(`- **Mållängd:** ${targetLen}`);
   out.push('','## Instruktion till Claude','',
-    'Du hjälper till att klippa ett program inspelat i delar. Manuset består av segment 1–8. Varje kort är en replik eller taltur, med typ, inspelningsblock och tagning. Alternativ hör till samma huvudkort och är valbara versioner.',
+    'Du hjälper till att klippa ett program inspelat i delar. Manuset består av segment 1–8. Varje kort är en tagningsenhet – det som spelas in i ett svep (intro, påa, ava efter ett inslag, eftersamtal, extrapåa) – med typ, inspelningsblock och tagning. Rader märkta "Från:" visar var operatören såg att en tagning började i manuset. Fria partier är ställen utan exakt manus (följdfrågor, fria svar). Alternativ hör till samma huvudkort och är valbara versioner.',
     '', '**Steg 1 – Kontrollera synk.** '+(TR?'Transkriptet har kamerans tidskod. Synk behövs inte om kamerafilens och loggens tidskod överensstämmer; kontrollera filernas starttider.':'Synka transkriptet mot kamerans tidskod med minst två tydliga repliker eller omtag. Redovisa ankarpunkterna och förskjutningen per fil.'),
     '', '**Steg 2 – Tagningar.** Gör en tabell per segment i programordning: kort/typ, block, tagning, IN, OUT, vald (★), alternativ, följdfrågor och kommentarer. Omtag börjar en ny tagning för kortet. ★ är operatörens val av tagning, inte ett automatiskt kvalitetsomdöme. Kontrollera start och slut mot transkriptet. Operatörens kortbyte kan ske före eller efter den faktiska repliken. IN/OUT nedan är logggränser, inte färdiga klippunkter. Rader utanför REC är anteckningar, inte inspelat material.',
     '', '**Steg 3 – Grovklipp.** Bygg i programordning 1–8, oavsett inspelningsordning. Föreslå val bland tagningarna med ★ som utgångspunkt. Bevara alternativ och oskriptade följdfrågor som separata val. Inslag markerade ▶️ läggs in i efterhand på sin plats. Hitta inte på innehåll eller tidskoder; flagga saknat material och osäkerheter. Transkriptet är facit för replikerna. Taggar kan vara loggade några sekunder efter det de avser.',
@@ -1242,7 +1299,7 @@ function buildMarkdown(targetLen){
     for(const c of s.cards){
       if(c.kind==='insert'){out.push(`| ${md(c.text)} | – | – | – | – | – | – | läggs in i efterhand |`);continue;}
       const entries=E.filter(e=>e.cardId===c.id),rs=ranges.filter(r=>r.cardId===c.id);
-      const details=t=>[c.alternativeOf?'Alternativ till '+cardSummary(s.cards.find(x=>x.id===c.alternativeOf)||{text:'borttaget huvudkort'}):'',c.type==='Följdfråga'?'Följdfråga utan exakt manus':'',c.followUp?'Följdfråga: '+c.followUp:'',c.background,...entries.filter(e=>(t==null||e.take===t)&&['tag','note','reveal'].includes(e.kind)).map(e=>`${e.tc} (${e.rec?'K'+e.clip:'utanför REC'}) ${ref(e)} ${event(e)}`)].filter(Boolean).join(' / ');
+      const details=t=>[c.alternativeOf?'Alternativ till '+cardSummary(s.cards.find(x=>x.id===c.alternativeOf)||{text:'borttaget huvudkort'}):'',looseLines(c).length?'Fria partier utan exakt manus: '+looseLines(c).join(' / '):'',c.followUp?'Följdfråga: '+c.followUp:'',c.background,...entries.filter(e=>(t==null||e.take===t)&&['tag','note','reveal'].includes(e.kind)).map(e=>`${e.tc} (${e.rec?'K'+e.clip:'utanför REC'}) ${ref(e)} ${event(e)}`)].filter(Boolean).join(' / ');
       if(rs.length)rs.forEach(r=>out.push(`| ${md(cardSummary(c))} | ${r.block??blockOf(c,s)} | ${s.segment||'–'}·T${r.take} (K${r.clip}) | ${r.in} | ${r.out||'pågår / saknar stopp'} | ${star(c.id,r.take)} | ${md(r.bin)} | ${md(details(r.take))} |`));
       else out.push(`| ${md(cardSummary(c))} | ${blockOf(c,s)} | – | – | – | – | – | Ingen loggad inspelning. ${md(details(null))} |`);
       const outside=entries.filter(e=>!e.rec&&rs.length);if(outside.length)out.push(`| Anteckningar utanför REC | | | | | | | ${md(outside.map(e=>`${e.tc} ${ref(e)} ${event(e)}`).join(' / '))} |`);
@@ -1484,16 +1541,24 @@ function renderRundown(){
   let group='';
   for(const c of orderedCards()){
     const s=findCard(c.id).sec,key=s.id+'|'+blockOf(c,s);
-    if(key!==group){group=key;h+=`<div class="rd-sec">${s.segment||''}. ${esc(s.title)}<br>Block ${blockOf(c,s)} · ${esc(s.place||'–')}</div>`;}
+    if(key!==group){group=key;h+=`<div class="rd-sec"><span>${s.segment?s.segment+'. ':''}${esc(shortTitle(s.title,40))}</span><small>Block ${blockOf(c,s)}${s.place?' · '+esc(s.place):''}</small></div>`;}
     if(c.kind==='insert'){h+=`<div class="rd-insert">${esc(c.text)}<small>läggs in i efterhand</small></div>`;continue;}
-    h+=`<div class="rd-card ${c.alternativeOf?'alternative':''} ${c.id===live.cardId?'cur':''} ${live.skipped[c.id]?'skip':''}" data-a="jump" data-id="${c.id}"><span class="rd-t">${c.alternativeOf?'↳ ':''}${esc(cardSummary(c))}</span>${c.alternativeOf?'':`<button class="rd-skip" data-a="skip" data-id="${c.id}" title="Hoppa över / ta tillbaka">${live.skipped[c.id]?'↺':'⊘'}</button>`}</div>`;
+    h+=`<div class="rd-card ${c.alternativeOf?'alternative':''} ${c.id===live.cardId?'cur':''} ${live.skipped[c.id]?'skip':''}" data-a="jump" data-id="${c.id}"><span class="rd-t">${c.alternativeOf?'↳ ':''}${c.subsegment?`<i class="rd-sub">${esc(c.subsegment)}</i>`:''}<b class="rd-type t-${esc(c.type||'')}">${esc(c.type||'')}</b> ${s.cards.find(x=>x.kind==='script'&&!x.alternativeOf)===c?'<span class="muted">'+esc(shortCardText(String(c.text).split('\n')[0]))+'</span>':esc(c.title||shortCardText(c.text))}${looseLines(c).length?`<em class="rd-loose" title="Partier utan exakt manus">fritt ${looseLines(c).length}</em>`:''}${(()=>{const t=takeFor(c.id);return t>1||epLog().selected?.[c.id]?`<em class="rd-take">T${t}${epLog().selected?.[c.id]?' ★'+epLog().selected[c.id]:''}</em>`:'';})()}</span>${c.alternativeOf?'':`<button class="rd-skip" data-a="skip" data-id="${c.id}" title="Hoppa över / ta tillbaka">${live.skipped[c.id]?'↺':'⊘'}</button>`}</div>`;
   }
+  if(!parseBlockPlan(ep.blockPlan).length)h+='<p class="rd-hint">Ingen blockplan. Ange den under Redigera, t.ex. <code>1: 1 2 3 | 2: 5 6 4 | 3: 7 | 4: 8 3B extra</code></p>';
   h+='<div class="rd-foot"><button data-a="reset-session">Nollställ bockar och överhoppade</button></div>';
   $('#rundown').innerHTML=h;
   $('#orderSelect').onchange=e=>{settings.order=e.target.value;saveSettings();renderLive();};
   $('#rundown .cur')?.scrollIntoView({block:'nearest'});
 }
 function scalePreview(){}
+function scriptHTML(text){
+  return String(text||'').split('\n').map((ln,i)=>{
+    const m=ln.match(SPEAKER_RX),loose=isLooseLine(ln);
+    const body=m?`<b class="sc-spk">${esc(m[1])}</b>${m[2].trim()?esc(m[2]):'<span class="sc-empty">fritt svar</span>'}`:esc(ln);
+    return `<div class="sc-line ${loose?'loose':''} ${/^•/.test(ln)?'bullet':''}" data-a="line" data-i="${i}" title="Klicka för att logga var tagningen börjar">${body}${loose?'<span class="sc-flag">fritt</span>':''}</div>`;
+  }).join('')||'<p class="muted">(tomt kort)</p>';
+}
 function renderPreview(){
   const el=$('#pvStage');if(!el)return;
   if(live.calib){el.innerHTML='<div class="sy-cal"><div data-cal></div><span>Kalibrering – rikta mobilen mot tidskoden</span></div>';tickCal(el,settings.fps);return;}
@@ -1501,13 +1566,14 @@ function renderPreview(){
   if(!f){el.innerHTML='<h2>Importera ditt manus</h2><button class="primary" data-a="import">Klistra in manus</button>';return;}
   const {card:c,sec:s}=f,t=takeFor(c.id),root=c.alternativeOf||c.id;
   const variants=s.cards.filter(x=>x.id===root||x.alternativeOf===root);
-  el.innerHTML=`<div class="take-label">Segment ${s.segment||'–'} · Block ${blockOf(c,s)} · ${esc(s.place||'–')} · ${s.segment||'–'}·T${t}${selectedTake(c.id,t)?' ★ vald tagning':''}${isSlask(c.id,t)?' · Slask':''}</div><h2>${esc(cardSummary(c))}</h2><div class="script-text">${nl2br(c.text)}</div>${c.followUp?`<p><b>Följdfråga:</b> ${nl2br(c.followUp)}</p>`:''}${variants.length>1?`<div class="variants">${variants.map(v=>`<button data-a="jump" data-id="${v.id}" class="${v.id===c.id?'on':''}">${v.alternativeOf?'Alternativ':'Huvudversion'}</button>`).join('')}</div>`:''}`;
+  el.innerHTML=`<div class="take-label">${s.segment?'Segment '+s.segment+(c.subsegment?' · '+esc(c.subsegment):''):esc(s.title)} · Block ${blockOf(c,s)}${s.place?' · '+esc(s.place):''}<span class="take-no ${selectedTake(c.id,t)?'sel':''} ${isSlask(c.id,t)?'slask':''}">Tagning ${t}${selectedTake(c.id,t)?' ★':''}${isSlask(c.id,t)?' · Slask':''}</span></div><h2><b class="rd-type t-${esc(c.type||'')}">${esc(c.type||'')}</b> ${esc(c.title||shortCardText(c.text))}</h2><div class="script-text">${scriptHTML(c.text)}</div>${c.background?`<p class="sc-note">${nl2br(c.background)}</p>`:''}${c.followUp?`<p><b>Följdfråga:</b> ${nl2br(c.followUp)}</p>`:''}${variants.length>1?`<div class="variants">${variants.map(v=>`<button data-a="jump" data-id="${v.id}" class="${v.id===c.id?'on':''}">${v.alternativeOf?'Alternativ':'Huvudversion'}</button>`).join('')}</div>`:''}`;
 }
 function renderSide(){
   $('#lgTags').innerHTML=settings.logTags.slice(0,4).map((t,i)=>`<button data-a="log-tag" data-i="${i}" title="Shift+${i+1}">${esc(t)}<kbd>⇧${i+1}</kbd></button>`).join('');
   renderRecState();renderLogMeta();
   const f=findCard(live.cardId),n=neighbour(1);
-  $('#nowPanel').innerHTML=`<h4>Nästa kort</h4><p>${esc(n?cardSummary(n):'Slut på manuset')}</p>${f?.card.background?`<h4>Anteckning</h4><p>${nl2br(f.card.background)}</p>`:''}`;
+  const loose=f?looseLines(f.card):[];
+  $('#nowPanel').innerHTML=`${loose.length?`<h4>Fria partier att hålla koll på</h4><ul class="loose-list">${loose.map(l=>`<li>${esc(l.length>110?l.slice(0,110).replace(/\s+\S*$/,'')+'…':l)}</li>`).join('')}</ul>`:''}<h4>Nästa kort</h4><p>${esc(n?cardSummary(n):'Slut på manuset')}</p>`;
   for(const [id,field] of [['qeText','text'],['qeFollow','followUp']])if(document.activeElement!==$('#'+id))$('#'+id).value=f?.card[field]||'';
 }
 
@@ -1544,6 +1610,9 @@ function onClick(e){
     case 'settings':openSettings();break;
     case 'rec':toggleRec();break;
     case 'log-tag':logTag(+el.dataset.i);break;
+    case 'line':{const f=findCard(live.cardId),ln=f&&String(f.card.text).split('\n')[+el.dataset.i];if(!ln)break;
+      if(!live.rec.on){toast('Starta REC (R) först – då loggas var tagningen börjar.');break;}
+      addEntry({kind:'note',text:'Från: '+shortCardText(ln)});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),600);toast('Loggat: tagningen börjar vid '+shortCardText(ln));break;}
     case 'log-del':{const L=epLog(),removed=L.entries.find(x=>x.id===id);L.entries=L.entries.filter(x=>x.id!==id);if(removed?.tag==='Bra tagning'){const last=L.entries.filter(x=>x.cardId===removed.cardId&&x.tag==='Bra tagning').at(-1);if(last)(L.selected||={})[removed.cardId]=last.take||1;else if(L.selected)delete L.selected[removed.cardId];}saveLog();renderLog();renderPreview();break;}
     case 'tc-sync':openSync();break;
     case 'log-export':openExport();break;
@@ -1586,7 +1655,8 @@ function renderEditor(){
     main+=`<div class="ed-meta">
       <label>Episodtitel<input data-ef="title" value="${esc(ep.title)}"></label>
       <label>Medverkande<input data-ef="guest" value="${esc(ep.guest)}"></label>
-      <label>Projektinformation<input data-ef="guestTitle" value="${esc(ep.guestTitle)}"></label></div>`;
+      <label>Projektinformation<input data-ef="guestTitle" value="${esc(ep.guestTitle)}"></label>
+      <label class="full">Blockplan – block och inspelningsordning (segment, delsegment som 3B, extra)<input data-ef="blockPlan" value="${esc(ep.blockPlan||'')}" placeholder="1: 1 2 3 | 2: 5 6 4 | 3: 7 | 4: 8 3B extra"></label></div>`;
     ep.sections.forEach((s,si)=>{
       main+=`<div class="ed-sec" data-sec="${s.id}">
         <div class="ed-sec-h"><input data-sf="title" value="${esc(s.title)}" placeholder="Sektionsnamn, t.ex. BLOCK 1">
@@ -1616,7 +1686,7 @@ function cardEditor(c){
 
 function onEditorInput(e){
   const el=e.target,ep=activeEp();if(!ep) return;
-  if(el.dataset.ef){ep[el.dataset.ef]=el.value;renderHeader();saveData();broadcastSoon();return;}
+  if(el.dataset.ef){ep[el.dataset.ef]=el.value;if(el.dataset.ef==='blockPlan'){applyBlockPlan(ep);clearTimeout(onEditorInput.t);onEditorInput.t=setTimeout(()=>{if(document.activeElement!==el)renderEditor();},600);}renderHeader();saveData();broadcastSoon();return;}
   if(el.dataset.sf){const s=ep.sections.find(x=>x.id===el.closest('[data-sec]').dataset.sec);if(s) s[el.dataset.sf]=['segment','block'].includes(el.dataset.sf)?+el.value:el.value;saveData();broadcastSoon();return;}
   const ce=el.closest('[data-card]');if(!ce||!el.dataset.f||el.dataset.f==='kind') return;
   const f=findCard(ce.dataset.card);if(!f) return;
@@ -1708,7 +1778,7 @@ function impPreview(){
 function doImport(replace){
   const ep=impParse();if(!ep||!allCards(ep).length){toast('Hittade inga kort att importera.');return;}
   stopRec();snapshot();
-  if(replace){const cur=activeEp();ep.id=cur.id;reconcileScript(cur,ep);data.episodes[data.episodes.indexOf(cur)]=ep;}
+  if(replace){const cur=activeEp();ep.id=cur.id;ep.blockPlan=cur.blockPlan||ep.blockPlan||'';reconcileScript(cur,ep);applyBlockPlan(ep);data.episodes[data.episodes.indexOf(cur)]=ep;}
   else data.episodes.push(ep);
   data.activeEpisodeId=ep.id;live.cardId=null;closeModal();afterStructural(`Importerade ${allCards(ep).filter(c=>c.kind!=='insert').length} kort och ${allCards(ep).filter(c=>c.kind==='insert').length} inslag`);renderAll();saveLive();
 }
